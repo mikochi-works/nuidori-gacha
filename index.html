@@ -921,6 +921,19 @@
     .toast.show {
       opacity: 1;
     }
+    #feedback {width:min(92vw,380px);max-height:90dvh;margin:auto;padding:22px;border:0;border-radius:22px;color:#55443b;background:#fffaf4;text-align:center}
+    #feedback::backdrop {background:#35281d66}
+    #feedback textarea {width:100%;box-sizing:border-box;border:1px solid #cebbaa;border-radius:12px;padding:10px;font:inherit;font-size:16px;margin:12px 0}
+    #feedback button, .feedback-open {font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #dac7b8;padding:10px;border-radius:16px}
+    .feedback-open {display:block;margin:12px auto;font-size:14px}
+    #feedback [aria-pressed=true], #feedbackShare {background:#81483c;color:white}
+    #feedback p {font-size:13px;margin:10px 0}
+    #feedbackChoices {display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+    #feedbackChoices button {font-size:12px;padding:10px 0}
+    #feedbackChoices button::first-line {font-size:26px}
+    #feedbackShare {width:100%;background:#a74559;border:0;font-weight:bold}
+    #feedback button:disabled {opacity:.65}
+    #feedback [role=status] {font-weight:bold;color:#92415a;font-size:16px}
   </style>
 </head>
 <body>
@@ -976,12 +989,14 @@
           </p>
           <p class="test-note">🎁 テスト中は全機能無料！<br>右上の「無料版」を押すと有料版の機能も試せるよ</p>
           <button class="btn-accent" id="spinBtnIntro" type="button" style="padding:16px;font-size:16px;margin-bottom:10px;">🎲 ガチャを回す！</button>
+          <button class="feedback-open" type="button">💌 匿名で感想を送る</button>
           <button class="btn-sub" id="installAppBtn" type="button">📲 ホーム画面に追加してアプリみたいに使う</button>
           <p class="associate-note">Amazonのアソシエイトとして、ぬい撮りガチャは適格販売により収入を得ています。</p>
         </div>
 
         <!-- Gacha Result View -->
         <div id="gachaResult" style="display:none;">
+          <button class="feedback-open" type="button">💌 匿名で感想を送る</button>
           <button class="btn-sub" id="installAppBtnResult" type="button" style="margin-bottom:12px;padding:9px 12px;font-size:12.5px;">📲 ホーム画面に追加してアプリみたいに使う</button>
 
           <article class="film-card" id="gachaCard">
@@ -2029,5 +2044,77 @@
     renderCard();
     renderPlanState();
   </script>
+<dialog id="feedback" aria-labelledby="feedbackTitle">
+  <form id="feedbackForm">
+    <strong id="feedbackTitle">ぬい撮りガチャ、どうだった？</strong>
+    <p>絵文字だけでもうれしいです♡</p>
+    <div id="feedbackChoices">
+      <button type="button" aria-pressed="false" value="最高！">😍<br>最高！</button>
+      <button type="button" aria-pressed="false" value="楽しい">😊<br>楽しい</button>
+      <button type="button" aria-pressed="false" value="ふつう">😐<br>ふつう</button>
+      <button type="button" aria-pressed="false" value="いまいち">🥲<br>いまいち</button>
+    </div>
+    <textarea rows="3" maxlength="300" aria-label="ひとこと（任意）" placeholder="ひとこと（任意）&#10;こんな構図がほしい！など"></textarea>
+    <p>名前も写真も送りません。<br>個人情報は書かないでね。</p>
+    <button id="feedbackShare">💌 感想を送る</button>
+  </form>
+  <p role="status"></p>
+  <button id="feedbackClose">とじる</button>
+</dialog>
+<script>
+(() => {
+  const endpoint = 'https://script.google.com/macros/s/AKfycbw-Y0aIQs_p0ppQ9a86a1Jtiz5my9qQpWdvSiXdovUuzYs8y3Lgm3gXfXAa8T9YQlkgjw/exec';
+  const box = document.querySelector('#feedback');
+  const form = box.querySelector('form');
+  const note = form.querySelector('textarea');
+  const status = box.querySelector('[role=status]');
+  const choices = form.querySelectorAll('[aria-pressed]');
+
+  let pending, busy = false;
+  document.querySelectorAll('.feedback-open').forEach(button => button.onclick = () => {
+    form.hidden = false;
+    status.textContent = '';
+    box.showModal();
+  });
+  box.oncancel = e => { if (busy) e.preventDefault(); };
+  box.querySelector('#feedbackClose').onclick = () => box.close();
+  choices.forEach(button => button.onclick = () => {
+    const selected = button.getAttribute('aria-pressed') === 'true';
+    choices.forEach(item => item.setAttribute('aria-pressed', String(item === button && !selected)));
+    status.textContent = '';
+  });
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (busy) return;
+    const mood = form.querySelector('[aria-pressed=true]')?.value || '';
+    const message = note.value.trim();
+    if (!mood && !message) return status.textContent = '気持ちを選ぶか、ひとこと書いてね。';
+    if (!endpoint) return status.textContent = 'ただいま準備中です。まだ送信されていません。';
+    if (pending?.mood !== mood || pending?.message !== message)
+      pending = {id:crypto.randomUUID(), mood, message};
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 18000);
+    busy = true;
+    box.querySelectorAll('button,textarea').forEach(el => el.disabled = true);
+    status.textContent = 'お届け中…';
+    try {
+      const response = await fetch(endpoint, {method:'POST', body:JSON.stringify(pending),
+        credentials:'omit', referrerPolicy:'no-referrer', signal:controller.signal});
+      if (!response.ok || (await response.json()).ok !== true) throw Error();
+      pending = null;
+      form.reset();
+      choices.forEach(item => item.setAttribute('aria-pressed','false'));
+      form.hidden = true;
+      status.textContent = '🧸 感想ありがとう♡';
+    } catch {
+      status.textContent = 'お届けを確認できませんでした。もう一度送ってね。';
+    } finally {
+      clearTimeout(timer);
+      busy = false;
+      box.querySelectorAll('button,textarea').forEach(el => el.disabled = false);
+    }
+  };
+})();
+</script>
 </body>
 </html>
