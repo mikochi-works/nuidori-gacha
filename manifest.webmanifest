@@ -1,0 +1,29 @@
+{
+  "name": "ぬい撮りガチャ",
+  "short_name": "ぬい撮りガチャ",
+  "description": "ぬい撮りの構図をガチャで決めて、お手本ガイド付きで撮影できるアプリ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#e8f5fc",
+  "theme_color": "#6ec1e4",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

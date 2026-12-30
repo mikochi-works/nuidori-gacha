@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7cc8e8"/>
+      <stop offset="100%" stop-color="#58acd3"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Gacha dome -->
+  <circle cx="256" cy="204" r="134" fill="#eef9ff" stroke="#ffffff" stroke-width="14"/>
+  <!-- Capsules -->
+  <circle cx="206" cy="226" r="36" fill="#ffb899" stroke="#e06d44" stroke-width="7"/>
+  <path d="M170 226 A36 36 0 0 1 242 226 Z" fill="#ffffff"/>
+  <circle cx="304" cy="232" r="36" fill="#ffe08a" stroke="#d48806" stroke-width="7"/>
+  <path d="M268 232 A36 36 0 0 1 340 232 Z" fill="#ffffff"/>
+  <circle cx="256" cy="160" r="36" fill="#9cd7f5" stroke="#3c92be" stroke-width="7"/>
+  <path d="M220 160 A36 36 0 0 1 292 160 Z" fill="#ffffff"/>
+  <!-- Machine base -->
+  <rect x="134" y="312" width="244" height="132" rx="34" fill="#ffffff"/>
+  <circle cx="256" cy="374" r="36" fill="#e8f5fc" stroke="#58acd3" stroke-width="9"/>
+  <rect x="226" y="366" width="60" height="16" rx="8" fill="#f07d5b"/>
+</svg>

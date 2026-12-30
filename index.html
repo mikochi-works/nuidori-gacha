@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#6ec1e4" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ぬい撮りガチャ" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <title>ぬい撮りガチャ - フィルムカメラ風 ぬい撮り構図アプリ</title>
+  <style>
+    :root {
+      --bg: #e8f5fc;
+      --paper: #ffffff;
+      --ink: #223b4c;
+      --muted: #607d91;
+      --camera-dark: #5faed4;
+      --camera-panel: #eaf6fd;
+      --accent: #f07d5b;
+      --accent-soft: #fff1eb;
+      --gold: #e6a832;
+      --border: #cde5f2;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: #d5ebf7;
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.14);
+      overflow-x: hidden;
+    }
+
+    /* Film top bar */
+    .topbar {
+      background: linear-gradient(135deg, #6ec1e4, #58acd3);
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #8fd0ec;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fff3b0;
+      box-shadow: 0 0 8px rgba(255, 243, 176, 0.9);
+    }
+
+    .brand-title {
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 15px;
+    }
+
+    .brand-sub {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      color: #e6f6ff;
+      letter-spacing: 0.12em;
+    }
+
+    .plan-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .plan-toggle.pro {
+      background: #fff3b0;
+      color: #223b4c;
+      border-color: #ffe27a;
+      font-weight: 700;
+    }
+
+    /* Main content */
+    main {
+      flex: 1;
+      padding: 16px 16px 190px;
+      overflow-y: auto;
+    }
+
+    main.camera-active {
+      padding: 0 0 72px;
+      background: #e8f5fc;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* Category pills */
+    .section-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      margin: 0 0 8px;
+      text-transform: uppercase;
+    }
+
+    .category-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .category-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .cat-btn.active {
+      background: var(--camera-dark);
+      color: #fbf8f1;
+      border-color: var(--camera-dark);
+    }
+
+    /* Film strip decoration */
+    .film-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(35, 31, 29, 0.08);
+      margin-bottom: 16px;
+      transition: transform 0.25s ease;
+    }
+
+    .film-card.rolling {
+      transform: scale(0.97) rotate(-0.8deg);
+      opacity: 0.7;
+    }
+
+    .film-sprockets {
+      background: #7cc4e6;
+      padding: 6px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+    }
+
+    .sprocket-holes {
+      display: flex;
+      gap: 6px;
+    }
+
+    .sprocket-holes span {
+      width: 10px;
+      height: 6px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.72);
+      display: inline-block;
+    }
+
+    .card-visual {
+      position: relative;
+      background: linear-gradient(180deg, #dff3fc 0%, #c6e8f8 100%);
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-visual svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .card-date-stamp {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #e06d44;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+
+    .card-badge {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      background: rgba(255, 255, 255, 0.88);
+      color: #223b4c;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid #cde5f2;
+      backdrop-filter: blur(4px);
+    }
+
+    .card-body {
+      padding: 16px;
+    }
+
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .fav-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 999px;
+      width: 34px;
+      height: 34px;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-combo {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .mission-list {
+      margin: 0 0 12px;
+      padding-left: 18px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #36302c;
+    }
+
+    .tip-box {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .book-ref {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Action buttons */
+    .btn-primary {
+      width: 100%;
+      background: var(--camera-dark);
+      color: #fbf8f1;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 12px rgba(29, 27, 26, 0.2);
+    }
+
+    .btn-accent {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 14px rgba(217, 107, 56, 0.32);
+    }
+
+    .btn-sub {
+      width: 100%;
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Gacha Intro Hero */
+    .gacha-hero {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 18px 22px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(45, 92, 122, 0.08);
+      margin-top: 4px;
+    }
+
+    .gacha-machine {
+      width: 148px;
+      height: 156px;
+      margin: 0 auto 14px;
+      display: block;
+    }
+
+    .gacha-hero-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+
+    .gacha-hero-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin: 0 0 18px;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sticky-result-actions {
+      position: fixed;
+      bottom: 122px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      padding: 10px 14px;
+      background: rgba(232, 245, 252, 0.94);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      z-index: 18;
+      margin-bottom: 0;
+    }
+
+    .sticky-result-actions.no-ad {
+      bottom: 62px;
+    }
+
+    .action-row .btn-accent,
+    .action-row .btn-primary {
+      margin-bottom: 0;
+      padding: 13px 10px;
+      font-size: 13.5px;
+    }
+
+    /* Catalog / Zukan */
+    .catalog-note {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .catalog-item {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      text-align: left;
+      padding: 0;
+    }
+
+    .catalog-item.locked {
+      opacity: 0.72;
+    }
+
+    .catalog-thumb {
+      aspect-ratio: 4 / 3;
+      background: linear-gradient(180deg, #dff3fc 0%, #c6e8f8 100%);
+      position: relative;
+    }
+
+    .catalog-thumb svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .lock-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(45, 92, 122, 0.42);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      gap: 4px;
+    }
+
+    .catalog-meta {
+      padding: 8px 10px 10px;
+    }
+
+    .catalog-no {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .catalog-name {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 2px 0 4px;
+      color: var(--ink);
+    }
+
+    .catalog-tag {
+      font-size: 10.5px;
+      color: var(--accent);
+    }
+
+    /* Camera screen */
+    .camera-wrap {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100dvh - 120px);
+      background: #e8f5fc;
+      color: var(--ink);
+    }
+
+    .cam-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #f5fbff;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .cam-header-title {
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cam-mini-btn {
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid #b9dcf0;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .viewfinder {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #d8effb;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .viewfinder video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .demo-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 78% 22%, rgba(255, 255, 255, 0.85), transparent 42%),
+        linear-gradient(180deg, #cfeafa 0%, #e9f6fd 56%, #f8f2e8 56%, #ede2d0 100%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 24px;
+      color: #54758a;
+      font-size: 12px;
+    }
+
+    /* Film viewfinder corners */
+    .vf-frame {
+      position: absolute;
+      inset: 14px;
+      border: 1.5px solid rgba(55, 118, 154, 0.35);
+      pointer-events: none;
+    }
+
+    .vf-cross {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    .vf-cross::before,
+    .vf-cross::after {
+      content: "";
+      position: absolute;
+      background: #2b5d7c;
+    }
+
+    .vf-cross::before {
+      left: 8px;
+      top: 0;
+      width: 1px;
+      height: 18px;
+    }
+
+    .vf-cross::after {
+      left: 0;
+      top: 8px;
+      width: 18px;
+      height: 1px;
+    }
+
+    .guide-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.15s;
+    }
+
+    .guide-layer svg {
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+    }
+
+    .cam-tip-bar {
+      background: #f5fbff;
+      padding: 8px 14px;
+      font-size: 12px;
+      color: #2f546b;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cam-controls {
+      padding: 12px 16px 16px;
+      background: #e8f5fc;
+    }
+
+    .guide-adjust-panel {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .adjust-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .adjust-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .adjust-grid label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .adjust-grid input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .adjust-locked-msg {
+      font-size: 11.5px;
+      color: #c47d17;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .shutter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding-top: 4px;
+    }
+
+    .shutter-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 4px solid #ffffff;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(240, 125, 91, 0.4);
+      transition: transform 0.1s;
+    }
+
+    .shutter-btn:active {
+      transform: scale(0.92);
+    }
+
+    .cam-side-btn {
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid #b9dcf0;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      min-width: 76px;
+    }
+
+    /* Ad banner (Free mode only, hidden in camera) */
+    .ad-banner {
+      position: fixed;
+      bottom: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: #f5fbff;
+      border-top: 1px solid var(--border);
+      height: 60px;
+      padding: 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: inherit;
+      text-decoration: none;
+      z-index: 15;
+    }
+
+    .ad-banner.hidden {
+      display: none;
+    }
+
+    .pr-mark {
+      font-size: 10px;
+      font-weight: 500;
+      color: #4d6b7d;
+    }
+
+    .test-note {
+      margin: 0 0 14px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      font-size: 12px;
+      line-height: 1.5;
+      text-wrap: balance;
+    }
+
+    .associate-note {
+      text-wrap: balance;
+      margin: 16px 0 0;
+      font-size: 10px;
+      line-height: 1.5;
+      color: #4d6b7d;
+    }
+
+    .ad-cta {
+      flex-shrink: 0;
+      background: #2f7ea8;
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    /* Bottom navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: 62px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 25;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: #82a0b3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: #3c92be;
+      font-weight: 700;
+    }
+
+    .nav-btn .ico {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    /* Photo preview modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 13, 12, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 40;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--paper);
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .modal-card img {
+      width: 100%;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      background: #1d1b1a;
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(29, 27, 26, 0.92);
+      color: #fbf8f1;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <div class="brand-title">ぬい撮りガチャ</div>
+          <div class="brand-sub">FILM EDITION / PROTOTYPE</div>
+        </div>
+      </div>
+      <button id="planToggle" class="plan-toggle" type="button">無料版</button>
+    </header>
+
+    <main id="mainArea">
+      <!-- Screen 1: Gacha -->
+      <section id="screen-gacha" class="screen active">
+        <p class="section-label">SCENE SELECT</p>
+        <div class="category-row" id="categoryRow">
+          <button class="cat-btn active" data-cat="all">🎲 すべて</button>
+          <button class="cat-btn" data-cat="cafe">☕ カフェ</button>
+          <button class="cat-btn" data-cat="outdoor">🌷 おでかけ</button>
+          <button class="cat-btn" data-cat="home">🏠 おうち</button>
+        </div>
+
+        <!-- Initial Gacha Front View -->
+        <div id="gachaIntro" class="gacha-hero">
+          <svg class="gacha-machine" viewBox="0 0 160 170" xmlns="http://www.w3.org/2000/svg">
+            <!-- Dome -->
+            <circle cx="80" cy="64" r="52" fill="#e2f4fd" stroke="#5faed4" stroke-width="4"/>
+            <!-- Capsules inside -->
+            <circle cx="62" cy="72" r="14" fill="#ffb899" stroke="#e06d44" stroke-width="2.5"/>
+            <path d="M48 72 A14 14 0 0 1 76 72 Z" fill="#ffffff"/>
+            <circle cx="96" cy="74" r="14" fill="#ffe08a" stroke="#d48806" stroke-width="2.5"/>
+            <path d="M82 74 A14 14 0 0 1 110 74 Z" fill="#ffffff"/>
+            <circle cx="79" cy="48" r="14" fill="#9cd7f5" stroke="#3c92be" stroke-width="2.5"/>
+            <path d="M65 48 A14 14 0 0 1 93 48 Z" fill="#ffffff"/>
+            <!-- Highlight -->
+            <path d="M46 44 A40 40 0 0 1 68 24" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+            <!-- Body -->
+            <rect x="34" y="106" width="92" height="54" rx="14" fill="#6ec1e4" stroke="#4796bc" stroke-width="3.5"/>
+            <!-- Handle -->
+            <circle cx="80" cy="130" r="14" fill="#ffffff" stroke="#4796bc" stroke-width="3"/>
+            <rect x="68" y="127" width="24" height="6" rx="3" fill="#f07d5b"/>
+            <!-- Slot -->
+            <rect x="100" y="142" width="16" height="10" rx="3" fill="#2b5d7c"/>
+          </svg>
+          <h2 class="gacha-hero-title">きょうのぬい撮り、何にする？</h2>
+          <p class="gacha-hero-desc">
+            シーンを選んでガチャを回すと、<br />
+            おすすめの構図とお手本ガイドが出てくるよ！
+          </p>
+          <p class="test-note">🎁 テスト中は全機能無料！<br>右上の「無料版」を押すと有料版の機能も試せるよ</p>
+          <button class="btn-accent" id="spinBtnIntro" type="button" style="padding:16px;font-size:16px;margin-bottom:10px;">🎲 ガチャを回す！</button>
+          <button class="btn-sub" id="installAppBtn" type="button">📲 ホーム画面に追加してアプリみたいに使う</button>
+          <p class="associate-note">Amazonのアソシエイトとして、ぬい撮りガチャは適格販売により収入を得ています。</p>
+        </div>
+
+        <!-- Gacha Result View -->
+        <div id="gachaResult" style="display:none;">
+          <button class="btn-sub" id="installAppBtnResult" type="button" style="margin-bottom:12px;padding:9px 12px;font-size:12.5px;">📲 ホーム画面に追加してアプリみたいに使う</button>
+
+          <article class="film-card" id="gachaCard">
+            <div class="film-sprockets">
+              <span id="cardNo">FILM #01</span>
+              <div class="sprocket-holes"><span></span><span></span><span></span><span></span></div>
+              <span id="cardDiff">★☆☆</span>
+            </div>
+            <div class="card-visual">
+              <span class="card-badge" id="cardCatBadge">☕ カフェ</span>
+              <div id="cardSvgWrap" style="width:100%;height:100%;"></div>
+              <span class="card-date-stamp" id="dateStamp">'26 12 30</span>
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">
+                <h2 class="card-title" id="cardTitle">カップの後ろからひょっこり</h2>
+                <button class="fav-btn" id="favBtn" type="button" aria-label="お気に入り">♡</button>
+              </div>
+              <div class="card-combo" id="cardCombo">カフェ × 前ボケ・目線合わせ</div>
+              <ol class="mission-list" id="cardMissions"></ol>
+              <div class="tip-box" id="cardTip"></div>
+              <div class="book-ref">
+                <span id="cardBookRef">📖 コツ本 参照：お茶会・前ボケ</span>
+                <span>フィルムガイド付</span>
+              </div>
+            </div>
+          </article>
+
+          <div class="action-row sticky-result-actions" id="stickyResultActions">
+            <button class="btn-accent" id="spinBtn" type="button">🎲 もう一度回す</button>
+            <button class="btn-primary" id="openCamFromCard" type="button">📷 この構図で撮る</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: Catalog -->
+      <section id="screen-catalog" class="screen">
+        <p class="section-label">COMPOSITION ARCHIVE</p>
+        <div class="catalog-note" id="catalogNote"></div>
+        <div class="catalog-grid" id="catalogGrid"></div>
+      </section>
+
+      <!-- Screen 3: Camera -->
+      <section id="screen-camera" class="screen">
+        <div class="camera-wrap">
+          <div class="cam-header">
+            <div class="cam-header-title">
+              <span>🎞️</span>
+              <span id="camCardTitle">カップの後ろからひょっこり</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="cam-mini-btn" id="toggleGuideBtn" type="button">ガイド: ON</button>
+              <button class="cam-mini-btn" id="toggleDemoBtn" type="button">デモ背景</button>
+            </div>
+          </div>
+
+          <div class="viewfinder" id="viewfinder">
+            <div class="demo-bg" id="demoBg">カメラ未起動（デモ背景でガイドを試せます）</div>
+            <video id="cameraVideo" autoplay playsinline muted style="display:none;"></video>
+            <div class="vf-frame"></div>
+            <div class="vf-cross"></div>
+            <div class="guide-layer" id="guideLayer"></div>
+          </div>
+
+          <div class="cam-tip-bar" id="camTipBar">💡 ぬいの目線までカメラを下げよう</div>
+
+          <div class="cam-controls">
+            <div class="guide-adjust-panel">
+              <div class="adjust-header">
+                <span>ガイド調整（透明度・大きさ・反転）</span>
+                <button class="cam-mini-btn" id="flipGuideBtn" type="button">左右反転</button>
+              </div>
+              <div id="adjustControlsWrap" class="adjust-grid">
+                <label>
+                  透明度
+                  <input type="range" id="opacityRange" min="15" max="90" value="55" />
+                </label>
+                <label>
+                  大きさ
+                  <input type="range" id="scaleRange" min="70" max="135" value="100" />
+                </label>
+              </div>
+              <div id="adjustLockedMsg" class="adjust-locked-msg" style="display:none;">
+                <span>🔒 ガイド調整は有料版（980円）で解放</span>
+                <button class="cam-mini-btn" id="unlockProQuick" type="button">有料版を試す</button>
+              </div>
+            </div>
+
+            <div class="shutter-row">
+              <button class="cam-side-btn" id="camSpinBtn" type="button">🎲 次のお題</button>
+              <button class="shutter-btn" id="shutterBtn" type="button" aria-label="撮影"></button>
+              <button class="cam-side-btn" id="startRealCamBtn" type="button">📷 カメラ起動</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Free plan banner: book promotion (author's own book, Amazon Associates link; the .associate-note text is required by Amazon's terms) -->
+    <a class="ad-banner" id="adBanner" href="https://www.amazon.co.jp/dp/B0DQ4621RH/ref=cm_sw_r_as_gl_api_gl_i_MHY7T3X2H2XC4WND4AEK?linkCode=ml1&amp;tag=shiu31-22&amp;linkId=e2ab1e018db2f66b6f85d2c1123fa947" target="_blank" rel="sponsored noopener">
+      <span>📖 このアプリの作者が書いた本<br>ぬい撮りのコツ＆アイデア５０ <span class="pr-mark">PR</span></span>
+      <span class="ad-cta">Amazonで見る</span>
+    </a>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-screen="gacha" type="button">
+        <span class="ico">🎞️</span>
+        <span>ガチャ</span>
+      </button>
+      <button class="nav-btn" data-screen="catalog" type="button">
+        <span class="ico">📒</span>
+        <span>構図図鑑</span>
+      </button>
+      <button class="nav-btn" data-screen="camera" type="button">
+        <span class="ico">📷</span>
+        <span>カメラ</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Photo Preview Modal -->
+  <div class="modal" id="photoModal">
+    <div class="modal-card">
+      <p class="section-label" style="margin-bottom:8px;">CAPTURED PHOTO（ガイドなし）</p>
+      <img id="capturedImg" alt="撮影した写真" />
+      <button class="btn-accent" id="sharePhotoBtn" type="button">📤 インスタ・Xに写真つきでシェア</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <a id="downloadLink" download="nuidori-gacha.jpg" class="btn-primary" style="text-decoration:none;margin-bottom:0;padding:11px 8px;font-size:12.5px;">⬇️ 写真を保存</a>
+        <a id="xPostLink" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration:none;margin-bottom:0;padding:11px 8px;font-size:12.5px;background:#223b4c;">𝕏 タグ付き投稿</a>
+      </div>
+      <a href="https://x.com/hashtag/%E3%81%AC%E3%81%84%E6%92%AE%E3%82%8A%E3%82%AC%E3%83%81%E3%83%A3?f=live" target="_blank" rel="noopener noreferrer" class="btn-sub" style="display:block;text-decoration:none;margin-bottom:8px;font-size:12.5px;">👀 みんなの #ぬい撮りガチャ を見る</a>
+      <button class="btn-sub" id="closeModalBtn" type="button" style="padding:9px;">とじる</button>
+    </div>
+  </div>
+
+  <!-- Add to Home Screen Modal -->
+  <div class="modal" id="installModal">
+    <div class="modal-card" style="text-align:left;">
+      <p class="section-label" style="margin-bottom:6px;">ADD TO HOME SCREEN</p>
+      <h3 style="margin:0 0 10px;font-size:16px;">📲 ホーム画面に追加する方法</h3>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.6;margin:0 0 10px;">
+        ホーム画面に追加すると、アイコンからすぐ開けてアプリみたいに全画面で使えます！
+      </p>
+      <div style="background:var(--bg);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.7;margin-bottom:12px;">
+        <strong>iPhone（Safari）の場合</strong><br />
+        1. 画面下の共有ボタン（□に↑）をタップ<br />
+        2.「ホーム画面に追加」をタップ<br />
+        3. 右上の「追加」をタップ
+      </div>
+      <div style="background:var(--bg);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.7;margin-bottom:14px;">
+        <strong>Android（Chrome）の場合</strong><br />
+        1. 右上のメニュー（︙）をタップ<br />
+        2.「ホーム画面に追加」または「アプリをインストール」をタップ
+      </div>
+      <button class="btn-primary" id="closeInstallModalBtn" type="button" style="margin-bottom:0;">わかった！</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <canvas id="captureCanvas" style="display:none;"></canvas>
+
+  <script>
+    const COMPOSITIONS = [
+      {
+        id: "cafe-peek",
+        no: "01",
+        cat: "cafe",
+        catLabel: "☕ カフェ",
+        diff: "★☆☆",
+        title: "カップの後ろからひょっこり",
+        combo: "カフェ × 目線合わせ・奥行き",
+        missions: [
+          "マグカップの後ろにぬいをそっと置こう",
+          "ぬいのお顔が半分〜3分の2見える位置に調整",
+          "カメラをテーブルすれすれまで下げてパシャッ"
+        ],
+        tip: "💡 カップを手前に置くと、ぬいの小ささと可愛さがぐっと引き立つよ！",
+        bookRef: "📖 コツ本 参照：お茶会・前ボケ",
+        svg: `
+          <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <rect width="300" height="225" fill="none"/>
+            <line x1="20" y1="185" x2="280" y2="185" stroke="#2b5d7c" stroke-width="2" stroke-dasharray="6 5"/>
+            <!-- Nui behind cup -->
+            <circle cx="155" cy="92" r="34" fill="rgba(255,243,224,0.12)" stroke="#e06d44" stroke-width="2.5" stroke-dasharray="6 4"/>
+            <circle cx="131" cy="65" r="11" fill="none" stroke="#e06d44" stroke-width="2.2"/>
+            <circle cx="179" cy="65" r="11" fill="none" stroke="#e06d44" stroke-width="2.2"/>
+            <circle cx="145" cy="92" r="3" fill="#e06d44"/>
+            <circle cx="165" cy="92" r="3" fill="#e06d44"/>
+            <text x="155" y="45" fill="#e06d44" font-size="11" text-anchor="middle">ぬいのお顔</text>
+            <!-- Cup in front -->
+            <rect x="102" y="112" width="84" height="72" rx="10" fill="rgba(255,255,255,0.08)" stroke="#2b5d7c" stroke-width="2.5"/>
+            <path d="M186 126 C206 126, 206 164, 186 164" fill="none" stroke="#2b5d7c" stroke-width="2.5"/>
+            <text x="144" y="152" fill="#2b5d7c" font-size="12" text-anchor="middle">マグカップ</text>
+          </svg>
+        `
+      },
+      {
+        id: "cafe-sweets",
+        no: "02",
+        cat: "cafe",
+        catLabel: "☕ カフェ",
+        diff: "★★☆",
+        title: "スイーツ前ボケ・ティータイム",
+        combo: "お茶会 × 前ボケ",
+        missions: [
+          "ケーキやパフェを画面の手前・左下に配置",
+          "奥のぬいにピントを合わせてタップ",
+          "手前のスイーツがふんわりボケたら撮影！"
+        ],
+        tip: "💡 カメラをスイーツに少し近づけると、スマホでも自然な前ボケが作れるよ。",
+        bookRef: "📖 コツ本 参照：03 前ボケ・33 お茶会",
+        svg: `
+          <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <line x1="100" y1="15" x2="100" y2="210" stroke="rgba(43,93,124,0.22)" stroke-width="1"/>
+            <line x1="200" y1="15" x2="200" y2="210" stroke="rgba(43,93,124,0.22)" stroke-width="1"/>
+            <!-- Nui right -->
+            <circle cx="195" cy="95" r="30" fill="rgba(255,190,133,0.14)" stroke="#e06d44" stroke-width="2.5"/>
+            <ellipse cx="195" cy="148" rx="28" ry="30" fill="none" stroke="#e06d44" stroke-width="2.2" stroke-dasharray="5 4"/>
+            <text x="195" y="55" fill="#e06d44" font-size="11" text-anchor="middle">ピント（ぬい）</text>
+            <!-- Sweets front left -->
+            <path d="M52 178 L112 125 L132 178 Z" fill="rgba(255,255,255,0.1)" stroke="#2b5d7c" stroke-width="2" stroke-dasharray="4 4"/>
+            <ellipse cx="92" cy="186" rx="54" ry="12" fill="none" stroke="#2b5d7c" stroke-width="2"/>
+            <text x="92" y="114" fill="#2b5d7c" font-size="11" text-anchor="middle">手前スイーツ（ボケ）</text>
+          </svg>
+        `
+      },
+      {
+        id: "cafe-window",
+        no: "03",
+        cat: "cafe",
+        catLabel: "☕ カフェ",
+        diff: "★★☆",
+        title: "窓辺のふんわり逆光カフェ",
+        combo: "カフェ × サイド光・逆光",
+        missions: [
+          "カフェの窓際で、光が斜め後ろから当たる向きに置く",
+          "スマホ画面でぬいをタップして少しだけ明るく調整",
+          "ぬいの輪郭がふわっと光ったらシャッター！"
+        ],
+        tip: "💡 逆光で少し明るく撮ると、ぬいぐるみの毛並みが柔らかく写るよ。",
+        bookRef: "📖 コツ本 参照：第二章 明るさと光",
+        svg: `
+          <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <!-- Window rays -->
+            <rect x="20" y="20" width="70" height="145" fill="rgba(255,235,190,0.08)" stroke="#d48806" stroke-width="1.8" stroke-dasharray="5 4"/>
+            <line x1="90" y1="45" x2="170" y2="95" stroke="#d48806" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <line x1="90" y1="85" x2="175" y2="125" stroke="#d48806" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <text x="55" y="16" fill="#d48806" font-size="10" text-anchor="middle">窓の光</text>
+            <!-- Nui -->
+            <circle cx="182" cy="108" r="32" fill="rgba(255,190,133,0.14)" stroke="#e06d44" stroke-width="2.5"/>
+            <ellipse cx="182" cy="164" rx="28" ry="26" fill="none" stroke="#e06d44" stroke-width="2.2"/>
+            <text x="182" y="66" fill="#e06d44" font-size="11" text-anchor="middle">ぬい（斜め向き）</text>
+          </svg>
+        `
+      },
+      {
+        id: "cafe-flatlay",
+        no: "04",
+        cat: "cafe",
+        catLabel: "☕ カフェ",
+        diff: "★☆☆",
+        title: "真上からカフェテーブル",
+        combo: "カフェ × 真上アングル（俯瞰）",
+        missions: [
+          "ぬいをテーブルにちょこんと寝かせるか上向きに置く",
+          "ドリンクとお皿を斜め対角線に並べる",
+          "カメラをテーブルと平行にして真上から撮影！"
+        ],
+        tip: "💡 自分の影がテーブルに落ちないように、光の向きをちょっとだけ意識しよう。",
+        bookRef: "📖 コツ本 参照：アングルと小物配置",
+        svg: `
+          <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="88" cy="78" r="34" fill="none" stroke="#2b5d7c" stroke-width="2" stroke-dasharray="5 4"/>
+            <text x="88" y="82" fill="#2b5d7c" font-size="11" text-anchor="middle">ドリンク</text>
+            <circle cx="212" cy="148" r="40" fill="none" stroke="#2b5d7c" stroke-width="2" stroke-dasharray="5 4"/>
+            <text x="212" y="152" fill="#2b5d7c" font-size="11" text-anchor="middle">お皿</text>
+            <circle cx="150" cy="112" r="26" fill="rgba(255,190,133,0.16)" stroke="#e06d44" stroke-width="2.5"/>
+            <text x="150" y="116" fill="#e06d44" font-size="11" text-anchor="middle">ぬい</text>
+          </svg>
+        `
+      },
+      {
+        id: "cafe-drink",
+        no: "05",
+        cat: "cafe",
+        catLabel: "☕ カフェ",
+        diff: "★☆☆",
+        title: "ドリンクの隣の特等席",
+        combo: "カフェ × 三分割構図",
+        missions: [
+          "ドリンクを左のライン、ぬいを右のラインに並べる",
+          "ぬいの顔を少しドリンクの方へ向ける",
+          "背景のカフェ店内をゆるく入れて雰囲気アップ！"
+        ],
+        tip: "💡 ぬいとドリンクの距離を少しだけ近づけると「一緒にお茶してる感」が出るよ。",
+        bookRef: "📖 コツ本 参照：第三章 三分割構図",
+        svg: `
+          <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <line x1="100" y1="10" x2="100" y2="215" stroke="rgba(43,93,124,0.22)" stroke-width="1"/>
+            <line x1="200" y1="10" x2="200" y2="215" stroke="rgba(43,93,124,0.22)" stroke-width="1"/>
+            <rect x="70" y="66" width="56" height="118" rx="8" fill="none" stroke="#2b5d7c" stroke-width="2.2"/>
+            <line x1="98" y1="66" x2="112" y2="34" stroke="#2b5d7c" stroke-width="2"/>
+            <text x="98" y="130" fill="#2b5d7c" font-size="11" text-anchor="middle">ドリンク</text>
+            <circle cx="198" cy="112" r="28" fill="rgba(255,190,133,0.14)" stroke="#e06d44" stroke-width="2.5"/>
+            <ellipse cx="198" cy="162" rx="25" ry="26" fill="none" stroke="#e06d44" stroke-width="2.2"/>
+            <text x="198" y="75" fill="#e06d44" font-size="11" text-anchor="middle">ぬい</text>
+          </svg>
+        `
+      },
+      {
+        id: "out-thinking",
+        no: "06",
+        cat: "outdoor",
+        catLabel: "🌷 おでかけ",
+        diff: "★★☆",
+        title: "ちょっと考えごと",
+        combo: "横向き × 視線の先を狭く",
+        missions: [
+          "ぬいを横向きにして、画面の端寄りに配置する",
+          "視線の先の余白をあえて狭くしてみよう",
+          "少し切ない・物語のある雰囲気が出たら撮影！"
+        ],
+        tip: "💡 視線の先を広くすると「開放感」、狭くすると「考えごと」の表情になるよ。",
+        bookRef: "📖 コツ本 参照：19 視線の先の余白",
+        svg: `
+          <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="222" cy="102" r="30" fill="rgba(255,190,133,0.14)" stroke="#e06d44" stroke-width="2.5"/>
+            <ellipse cx="222" cy="158" rx="26" ry="30" fill="none" stroke="#e06d44" stroke-width="2.2"/>
+            <path d="M254 102 L278 102" stroke="#d48806" stroke-width="2" marker-end="url(#arrow)"/>
+            <text x="222" y="62" fill="#e06d44" font-size="11" text-anchor="middle">右向き・端寄り</text>
+            <text x="105" y="115" fill="rgba(43,93,124,0.75)" font-size="12" text-anchor="middle">後ろ側に広い余白</text>
+          </svg>
+        `
+      },
+      {
+        id: "out-flower",
+        no: "07",
+        cat: "outdoor",
+        catLabel: "🌷 おでかけ",
+        diff: "★★☆",
+        title: "お花の妖精ショット",
+        combo: "お花 × 前ボケフレーム",
+        missions: [
+          "手前にお花や葉っぱが来る位置からカメラを構える",
+          "お花のすき間からぬいの顔が見えるように調整",
+          "ぬいの目にピントを合わせてパシャッ！"
+        ],
+        tip: "💡 画面の四隅に少しだけお花が入ると、絵本みたいな1枚になるよ。",
+        bookRef: "📖 コツ本 参照：第六章 屋外撮影",
+        svg: `
+          <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="48" cy="182" r="34" fill="rgba(255,210,220,0.14)" stroke="#d85a82" stroke-width="2" stroke-dasharray="4 4"/>
+            <circle cx="252" cy="178" r="38" fill="rgba(255,210,220,0.14)" stroke="#d85a82" stroke-width="2" stroke-dasharray="4 4"/>
+            <circle cx="150" cy="108" r="32" fill="rgba(255,190,133,0.16)" stroke="#e06d44" stroke-width="2.5"/>
+            <ellipse cx="150" cy="164" rx="28" ry="26" fill="none" stroke="#e06d44" stroke-width="2.2"/>
+            <text x="150" y="66" fill="#e06d44" font-size="11" text-anchor="middle">ぬいを中央に</text>
+          </svg>
+        `
+      },
+      {
+        id: "home-door",
+        no: "08",
+        cat: "home",
+        catLabel: "🏠 おうち",
+        diff: "★☆☆",
+        title: "ドアからちらり",
+        combo: "おうち × フレーム構図",
+        missions: [
+          "ドアや棚のフチからぬいの顔だけをちらっと出す",
+          "画面の片側を壁やドアで少し隠すように構える",
+          "「みつけた！」な目線に合わせて撮影しよう"
+        ],
+        tip: "💡 全部を見せないことで、ぬいが生きて動いているみたいな写真になるよ。",
+        bookRef: "📖 コツ本 参照：第七章 日常と小物",
+        svg: `
+          <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="96" height="225" fill="rgba(255,255,255,0.08)" stroke="#2b5d7c" stroke-width="2"/>
+            <text x="48" y="116" fill="#2b5d7c" font-size="12" text-anchor="middle">ドア・壁</text>
+            <circle cx="114" cy="112" r="30" fill="rgba(255,190,133,0.16)" stroke="#e06d44" stroke-width="2.5"/>
+            <text x="165" y="116" fill="#e06d44" font-size="11">ちらり</text>
+          </svg>
+        `
+      },
+      {
+        id: "cafe-itadakimasu",
+        no: "09",
+        cat: "cafe",
+        catLabel: "☕ カフェ",
+        diff: "★☆☆",
+        title: "いただきます！スイーツ正面",
+        combo: "カフェ × 日の丸構図",
+        missions: [
+          "テーブルの真ん中にスイーツを置いて、すぐ後ろにぬいを配置",
+          "正面からぬいとスイーツが縦に並ぶように構える",
+          "ぬいの目線に合わせて笑顔っぽくパシャッ！"
+        ],
+        tip: "💡 スイーツがぬいの体より少し小さく見える距離だと、ちょうどいいサイズ感になるよ。",
+        bookRef: "📖 コツ本 参照：第三章 日の丸構図",
+        svg: `
+          <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="150" cy="82" r="32" fill="rgba(255,190,133,0.16)" stroke="#e06d44" stroke-width="2.5"/>
+            <ellipse cx="150" cy="136" rx="28" ry="26" fill="none" stroke="#e06d44" stroke-width="2.2" stroke-dasharray="5 4"/>
+            <text x="150" y="42" fill="#e06d44" font-size="11" text-anchor="middle">ぬい（中央）</text>
+            <ellipse cx="150" cy="176" rx="58" ry="18" fill="rgba(255,255,255,0.2)" stroke="#2b5d7c" stroke-width="2.2"/>
+            <path d="M126 172 L150 140 L174 172 Z" fill="none" stroke="#2b5d7c" stroke-width="2.2"/>
+            <text x="150" y="206" fill="#2b5d7c" font-size="11" text-anchor="middle">手前にスイーツ</text>
+          </svg>
+        `
+      },
+      {
+        id: "cafe-straw",
+        no: "10",
+        cat: "cafe",
+        catLabel: "☕ カフェ",
+        diff: "★☆☆",
+        title: "ストローにぎゅっ",
+        combo: "カフェ × 寄りアップ",
+        missions: [
+          "アイスドリンクのグラスにぬいをピタッと寄り添わせる",
+          "ぬいの顔とドリンクが画面いっぱいに入るくらい寄る",
+          "ぬいの目にピントを合わせて撮影しよう！"
+        ],
+        tip: "💡 思い切って寄ることで、背景の人や荷物が自然と隠れて撮りやすくなるよ。",
+        bookRef: "📖 コツ本 参照：第一章 ピントと背景",
+        svg: `
+          <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <rect x="64" y="54" width="76" height="145" rx="10" fill="rgba(255,255,255,0.16)" stroke="#2b5d7c" stroke-width="2.5"/>
+            <line x1="112" y1="54" x2="128" y2="18" stroke="#2b5d7c" stroke-width="3"/>
+            <text x="102" y="132" fill="#2b5d7c" font-size="11" text-anchor="middle">グラス</text>
+            <circle cx="176" cy="116" r="44" fill="rgba(255,190,133,0.16)" stroke="#e06d44" stroke-width="2.5"/>
+            <text x="176" y="120" fill="#e06d44" font-size="12" text-anchor="middle">ぬいアップ</text>
+          </svg>
+        `
+      },
+      {
+        id: "cafe-view",
+        no: "11",
+        cat: "cafe",
+        catLabel: "☕ カフェ",
+        diff: "★★☆",
+        title: "窓の外をながめて",
+        combo: "カフェ × 後ろ姿・物語",
+        missions: [
+          "窓際の席で、ぬいを外向き（後ろ姿）に座らせる",
+          "手前にドリンクを少し入れてカフェ感をプラス",
+          "外の景色が少しボケるくらいでパシャッ！"
+        ],
+        tip: "💡 後ろ姿は表情が見えないぶん、「何を見てるのかな？」と物語を感じる1枚になるよ。",
+        bookRef: "📖 コツ本 参照：第四章 表情と物語",
+        svg: `
+          <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <rect x="24" y="18" width="252" height="118" rx="8" fill="rgba(255,255,255,0.18)" stroke="#2b5d7c" stroke-width="2" stroke-dasharray="6 4"/>
+            <text x="150" y="54" fill="#2b5d7c" font-size="11" text-anchor="middle">窓の外の景色</text>
+            <circle cx="118" cy="126" r="30" fill="rgba(255,190,133,0.18)" stroke="#e06d44" stroke-width="2.5"/>
+            <ellipse cx="118" cy="176" rx="28" ry="26" fill="none" stroke="#e06d44" stroke-width="2.2"/>
+            <text x="118" y="130" fill="#e06d44" font-size="10" text-anchor="middle">後ろ姿</text>
+            <rect x="188" y="132" width="48" height="62" rx="8" fill="none" stroke="#2b5d7c" stroke-width="2"/>
+            <text x="212" y="168" fill="#2b5d7c" font-size="10" text-anchor="middle">カップ</text>
+          </svg>
+        `
+      },
+      {
+        id: "out-lowangle",
+        no: "12",
+        cat: "outdoor",
+        catLabel: "🌷 おでかけ",
+        diff: "★★☆",
+        title: "ちいさな冒険家",
+        combo: "おでかけ × 下からのアングル",
+        missions: [
+          "スマホを逆さに持つとレンズが地面すれすれになるよ",
+          "下からぬいと青空（または建物）を見上げるように構える",
+          "ぬいが大きく頼もしく見えたらシャッター！"
+        ],
+        tip: "💡 下から見上げると、いつもの公園や道が壮大な冒険の世界に見えるよ。",
+        bookRef: "📖 コツ本 参照：第四章 下からのアングル",
+        svg: `
+          <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 198 L100 110 M280 198 L200 110" stroke="rgba(43,93,124,0.35)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="150" y="34" fill="#2b5d7c" font-size="11" text-anchor="middle">空や背景を広く見上げる</text>
+            <circle cx="150" cy="110" r="34" fill="rgba(255,190,133,0.16)" stroke="#e06d44" stroke-width="2.5"/>
+            <ellipse cx="150" cy="170" rx="32" ry="30" fill="none" stroke="#e06d44" stroke-width="2.2"/>
+            <text x="150" y="114" fill="#e06d44" font-size="11" text-anchor="middle">ぬい</text>
+          </svg>
+        `
+      },
+      {
+        id: "out-bigworld",
+        no: "13",
+        cat: "outdoor",
+        catLabel: "🌷 おでかけ",
+        diff: "★☆☆",
+        title: "世界はおおきい",
+        combo: "おでかけ × 引きの構図",
+        missions: [
+          "海・公園・街並みなど広い景色を背景にする",
+          "画面の下のほうに、ぬいをあえて小さく配置する",
+          "空や景色をたっぷり入れてパシャッ！"
+        ],
+        tip: "💡 ぬいを小さく写すことで「旅してる感」や「世界の広さ」が伝わるよ。",
+        bookRef: "📖 コツ本 参照：第六章 屋外撮影",
+        svg: `
+          <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <line x1="15" y1="150" x2="285" y2="150" stroke="#2b5d7c" stroke-width="1.8" stroke-dasharray="6 4"/>
+            <text x="150" y="78" fill="#2b5d7c" font-size="13" text-anchor="middle">広い空・風景（たっぷり）</text>
+            <circle cx="150" cy="172" r="16" fill="rgba(255,190,133,0.2)" stroke="#e06d44" stroke-width="2.5"/>
+            <ellipse cx="150" cy="198" rx="14" ry="14" fill="none" stroke="#e06d44" stroke-width="2"/>
+            <text x="206" y="184" fill="#e06d44" font-size="10">小さくぬい</text>
+          </svg>
+        `
+      },
+      {
+        id: "out-shoulder",
+        no: "14",
+        cat: "outdoor",
+        catLabel: "🌷 おでかけ",
+        diff: "★★☆",
+        title: "ぬいの肩越しに景色",
+        combo: "おでかけ × ぬい目線",
+        missions: [
+          "ぬいの斜め後ろからカメラを構える",
+          "手前の左下にぬいの頭と肩を少し入れる",
+          "奥の景色にピントを合わせて撮影しよう！"
+        ],
+        tip: "💡 ぬいの見ている景色を一緒にのぞき込むような、臨場感のある写真になるよ。",
+        bookRef: "📖 コツ本 参照：第六章 旅の記録",
+        svg: `
+          <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <rect x="110" y="34" width="160" height="106" rx="10" fill="rgba(255,255,255,0.16)" stroke="#2b5d7c" stroke-width="2" stroke-dasharray="5 4"/>
+            <text x="190" y="92" fill="#2b5d7c" font-size="11" text-anchor="middle">ピント（奥の景色）</text>
+            <circle cx="72" cy="146" r="36" fill="rgba(255,190,133,0.18)" stroke="#e06d44" stroke-width="2.5"/>
+            <path d="M26 218 C36 176, 110 176, 122 218" fill="none" stroke="#e06d44" stroke-width="2.5"/>
+            <text x="72" y="150" fill="#e06d44" font-size="10" text-anchor="middle">手前のぬい</text>
+          </svg>
+        `
+      },
+      {
+        id: "home-bed",
+        no: "15",
+        cat: "home",
+        catLabel: "🏠 おうち",
+        diff: "★☆☆",
+        title: "ベッドでおやすみ",
+        combo: "おうち × 上からのアングル",
+        missions: [
+          "お布団やブランケットにぬいを寝かせて、お顔だけ出す",
+          "少し斜め上からふんわり見下ろすように構える",
+          "やわらかい光の中でパシャッ！"
+        ],
+        tip: "💡 上からのアングルはぬいが守ってあげたくなる可愛さに写るよ。",
+        bookRef: "📖 コツ本 参照：第四章 上からのアングル",
+        svg: `
+          <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <rect x="34" y="24" width="232" height="58" rx="12" fill="rgba(255,255,255,0.2)" stroke="#2b5d7c" stroke-width="2"/>
+            <text x="150" y="46" fill="#2b5d7c" font-size="10" text-anchor="middle">まくら</text>
+            <circle cx="150" cy="96" r="34" fill="rgba(255,190,133,0.18)" stroke="#e06d44" stroke-width="2.5"/>
+            <text x="150" y="100" fill="#e06d44" font-size="11" text-anchor="middle">ぬいのお顔</text>
+            <path d="M24 128 Q150 112 276 128 L276 210 L24 210 Z" fill="rgba(255,255,255,0.22)" stroke="#2b5d7c" stroke-width="2.2"/>
+            <text x="150" y="174" fill="#2b5d7c" font-size="12" text-anchor="middle">お布団・ブランケット</text>
+          </svg>
+        `
+      },
+      {
+        id: "home-studio",
+        no: "16",
+        cat: "home",
+        catLabel: "🏠 おうち",
+        diff: "★☆☆",
+        title: "おうちスタジオ・シンプル",
+        combo: "おうち × サイド光",
+        missions: [
+          "白い壁や画用紙の前にぬいを置く",
+          "窓の光が斜め横から当たる向きに調整する",
+          "余計なものを入れず、ぬい主役でパシャッ！"
+        ],
+        tip: "💡 背景をシンプルにすると、お着替え記録やプロフィール写真にぴったりだよ。",
+        bookRef: "📖 コツ本 参照：第五章 スタジオ撮影",
+        svg: `
+          <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <rect x="42" y="20" width="216" height="170" rx="8" fill="none" stroke="#2b5d7c" stroke-width="1.8" stroke-dasharray="6 4"/>
+            <line x1="20" y1="40" x2="90" y2="85" stroke="#d48806" stroke-width="2"/>
+            <text x="48" y="34" fill="#d48806" font-size="10">斜めの光</text>
+            <circle cx="150" cy="96" r="32" fill="rgba(255,190,133,0.16)" stroke="#e06d44" stroke-width="2.5"/>
+            <ellipse cx="150" cy="154" rx="28" ry="30" fill="none" stroke="#e06d44" stroke-width="2.2"/>
+            <text x="150" y="100" fill="#e06d44" font-size="11" text-anchor="middle">ぬい</text>
+          </svg>
+        `
+      },
+      {
+        id: "home-parade",
+        no: "17",
+        cat: "home",
+        catLabel: "🏠 おうち",
+        diff: "★★☆",
+        title: "ぬいぐるみの行進",
+        combo: "複数ぬい × 斜め奥行き",
+        missions: [
+          "2〜3体のぬいを斜め一列にずらして並べる",
+          "一番手前のぬいのお顔にピントを合わせる",
+          "奥のぬいが少しボケて立体感が出たら撮影！"
+        ],
+        tip: "💡 横一列より「斜め」に並べると、奥行きが出てぐっとプロっぽい写真になるよ。",
+        bookRef: "📖 コツ本 参照：第七章 ぬいぐるみの行進",
+        svg: `
+          <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <line x1="40" y1="196" x2="260" y2="62" stroke="rgba(43,93,124,0.35)" stroke-width="1.8" stroke-dasharray="5 4"/>
+            <circle cx="222" cy="84" r="18" fill="none" stroke="#2b5d7c" stroke-width="2" stroke-dasharray="4 3"/>
+            <circle cx="164" cy="112" r="24" fill="none" stroke="#2b5d7c" stroke-width="2.2"/>
+            <circle cx="98" cy="144" r="32" fill="rgba(255,190,133,0.18)" stroke="#e06d44" stroke-width="2.5"/>
+            <text x="98" y="148" fill="#e06d44" font-size="10" text-anchor="middle">ピント</text>
+          </svg>
+        `
+      },
+      {
+        id: "home-pocket",
+        no: "18",
+        cat: "home",
+        catLabel: "🏠 おうち",
+        diff: "★☆☆",
+        title: "ポケットからこんにちは",
+        combo: "小物 × 顔出し構図",
+        missions: [
+          "バッグのポケットやポーチにぬいをすっぽり入れる",
+          "お顔と手がちょこんと出るように整える",
+          "少し斜めから可愛くパシャッ！"
+        ],
+        tip: "💡 お出かけ前の「準備できたよ！」ショットとしてもSNSで人気だよ。",
+        bookRef: "📖 コツ本 参照：第七章 日常と小物",
+        svg: `
+          <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="150" cy="88" r="32" fill="rgba(255,190,133,0.18)" stroke="#e06d44" stroke-width="2.5"/>
+            <text x="150" y="92" fill="#e06d44" font-size="11" text-anchor="middle">ぬいのお顔</text>
+            <path d="M74 114 L226 114 L214 202 Q150 218 86 202 Z" fill="rgba(255,255,255,0.22)" stroke="#2b5d7c" stroke-width="2.5"/>
+            <text x="150" y="164" fill="#2b5d7c" font-size="12" text-anchor="middle">バッグ・ポケット</text>
+          </svg>
+        `
+      }
+    ];
+
+    const state = {
+      isPro: false,
+      activeScreen: "gacha",
+      activeCat: "all",
+      currentCard: COMPOSITIONS[0],
+      favorites: new Set(),
+      guideVisible: true,
+      guideFlipped: false,
+      guideOpacity: 0.55,
+      guideScale: 1,
+      stream: null
+    };
+
+    const els = {
+      planToggle: document.getElementById("planToggle"),
+      mainArea: document.getElementById("mainArea"),
+      adBanner: document.getElementById("adBanner"),
+      categoryRow: document.getElementById("categoryRow"),
+      gachaIntro: document.getElementById("gachaIntro"),
+      gachaResult: document.getElementById("gachaResult"),
+      stickyResultActions: document.getElementById("stickyResultActions"),
+      spinBtnIntro: document.getElementById("spinBtnIntro"),
+      installAppBtn: document.getElementById("installAppBtn"),
+      installAppBtnResult: document.getElementById("installAppBtnResult"),
+      installModal: document.getElementById("installModal"),
+      closeInstallModalBtn: document.getElementById("closeInstallModalBtn"),
+      gachaCard: document.getElementById("gachaCard"),
+      cardNo: document.getElementById("cardNo"),
+      cardDiff: document.getElementById("cardDiff"),
+      cardCatBadge: document.getElementById("cardCatBadge"),
+      cardSvgWrap: document.getElementById("cardSvgWrap"),
+      cardTitle: document.getElementById("cardTitle"),
+      cardCombo: document.getElementById("cardCombo"),
+      cardMissions: document.getElementById("cardMissions"),
+      cardTip: document.getElementById("cardTip"),
+      cardBookRef: document.getElementById("cardBookRef"),
+      favBtn: document.getElementById("favBtn"),
+      spinBtn: document.getElementById("spinBtn"),
+      openCamFromCard: document.getElementById("openCamFromCard"),
+      catalogNote: document.getElementById("catalogNote"),
+      catalogGrid: document.getElementById("catalogGrid"),
+      camCardTitle: document.getElementById("camCardTitle"),
+      camTipBar: document.getElementById("camTipBar"),
+      guideLayer: document.getElementById("guideLayer"),
+      toggleGuideBtn: document.getElementById("toggleGuideBtn"),
+      toggleDemoBtn: document.getElementById("toggleDemoBtn"),
+      flipGuideBtn: document.getElementById("flipGuideBtn"),
+      opacityRange: document.getElementById("opacityRange"),
+      scaleRange: document.getElementById("scaleRange"),
+      adjustControlsWrap: document.getElementById("adjustControlsWrap"),
+      adjustLockedMsg: document.getElementById("adjustLockedMsg"),
+      unlockProQuick: document.getElementById("unlockProQuick"),
+      camSpinBtn: document.getElementById("camSpinBtn"),
+      shutterBtn: document.getElementById("shutterBtn"),
+      startRealCamBtn: document.getElementById("startRealCamBtn"),
+      cameraVideo: document.getElementById("cameraVideo"),
+      demoBg: document.getElementById("demoBg"),
+      photoModal: document.getElementById("photoModal"),
+      capturedImg: document.getElementById("capturedImg"),
+      downloadLink: document.getElementById("downloadLink"),
+      sharePhotoBtn: document.getElementById("sharePhotoBtn"),
+      xPostLink: document.getElementById("xPostLink"),
+      closeModalBtn: document.getElementById("closeModalBtn"),
+      captureCanvas: document.getElementById("captureCanvas"),
+      toast: document.getElementById("toast")
+    };
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => els.toast.classList.remove("show"), 2000);
+    }
+
+    function renderCard() {
+      const c = state.currentCard;
+      els.cardNo.textContent = `FILM #${c.no}`;
+      els.cardDiff.textContent = c.diff;
+      els.cardCatBadge.textContent = c.catLabel;
+      els.cardSvgWrap.innerHTML = c.svg;
+      els.cardTitle.textContent = c.title;
+      els.cardCombo.textContent = c.combo;
+      els.cardMissions.innerHTML = c.missions.map(m => `<li>${m}</li>`).join("");
+      els.cardTip.textContent = c.tip;
+      els.cardBookRef.textContent = c.bookRef;
+      els.favBtn.textContent = state.favorites.has(c.id) ? "❤️" : "♡";
+
+      // Sync camera view
+      els.camCardTitle.textContent = c.title;
+      els.camTipBar.textContent = c.tip;
+      els.guideLayer.innerHTML = c.svg;
+      applyGuideTransform();
+    }
+
+    function applyGuideTransform() {
+      els.guideLayer.style.opacity = state.guideVisible ? String(state.guideOpacity) : "0";
+      const svg = els.guideLayer.querySelector("svg");
+      if (svg) {
+        const flipX = state.guideFlipped ? -1 : 1;
+        svg.style.transform = `scale(${flipX * state.guideScale}, ${state.guideScale})`;
+      }
+      els.toggleGuideBtn.textContent = `ガイド: ${state.guideVisible ? "ON" : "OFF"}`;
+    }
+
+    function renderPlanState() {
+      els.planToggle.textContent = state.isPro ? "👑 有料版(980円)" : "無料版";
+      els.planToggle.classList.toggle("pro", state.isPro);
+
+      // Ad banner: visible only on Free AND not in Camera screen
+      const showAd = !state.isPro && state.activeScreen !== "camera";
+      els.adBanner.classList.toggle("hidden", !showAd);
+      if (els.stickyResultActions) {
+        els.stickyResultActions.classList.toggle("no-ad", state.isPro);
+      }
+
+      // Guide adjustment controls: Pro only
+      els.adjustControlsWrap.style.display = state.isPro ? "grid" : "none";
+      els.flipGuideBtn.style.display = state.isPro ? "inline-block" : "none";
+      els.adjustLockedMsg.style.display = state.isPro ? "none" : "flex";
+
+      if (!state.isPro) {
+        state.guideOpacity = 0.55;
+        state.guideScale = 1;
+        state.guideFlipped = false;
+        els.opacityRange.value = "55";
+        els.scaleRange.value = "100";
+        applyGuideTransform();
+      }
+
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      els.catalogNote.textContent = state.isPro
+        ? "👑 有料版モード：好きな構図をタップしてそのままカメラで撮影できます。"
+        : "無料版モード：構図の一覧を見られます。直接選んで撮影する機能は有料版（980円）で解放されます。";
+
+      els.catalogGrid.innerHTML = COMPOSITIONS.map(c => `
+        <button class="catalog-item ${state.isPro ? "" : "locked"}" data-id="${c.id}" type="button">
+          <div class="catalog-thumb">
+            ${c.svg}
+            ${state.isPro ? "" : `<div class="lock-overlay"><span>🔒</span><span>有料版で直接選択</span></div>`}
+          </div>
+          <div class="catalog-meta">
+            <div class="catalog-no">FILM #${c.no}</div>
+            <div class="catalog-name">${c.title}</div>
+            <div class="catalog-tag">${c.catLabel}</div>
+          </div>
+        </button>
+      `).join("");
+
+      els.catalogGrid.querySelectorAll(".catalog-item").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!state.isPro) {
+            showToast("右上の「無料版」を押すと有料版も試せるよ！");
+            return;
+          }
+          const found = COMPOSITIONS.find(x => x.id === btn.dataset.id);
+          if (found) {
+            state.currentCard = found;
+            renderCard();
+            switchScreen("camera");
+          }
+        });
+      });
+    }
+
+    function spinGacha() {
+      const pool = state.activeCat === "all"
+        ? COMPOSITIONS
+        : COMPOSITIONS.filter(c => c.cat === state.activeCat);
+      if (!pool.length) return;
+
+      let next = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && next.id === state.currentCard.id) {
+        next = pool[(pool.indexOf(next) + 1) % pool.length];
+      }
+
+      els.gachaIntro.style.display = "none";
+      els.gachaResult.style.display = "block";
+
+      els.gachaCard.classList.add("rolling");
+      setTimeout(() => {
+        state.currentCard = next;
+        renderCard();
+        els.gachaCard.classList.remove("rolling");
+        showToast(`🎲 #${next.no}「${next.title}」が出たよ！`);
+      }, 180);
+    }
+
+    function switchScreen(name) {
+      state.activeScreen = name;
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(`screen-${name}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.screen === name);
+      });
+      els.mainArea.classList.toggle("camera-active", name === "camera");
+      renderPlanState();
+    }
+
+    async function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("この環境ではカメラを起動できないためデモ背景を使います");
+        return;
+      }
+      try {
+        if (state.stream) {
+          state.stream.getTracks().forEach(t => t.stop());
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        state.stream = stream;
+        els.cameraVideo.srcObject = stream;
+        els.cameraVideo.style.display = "block";
+        els.demoBg.style.display = "none";
+        showToast("📷 カメラを起動したよ！");
+      } catch (err) {
+        showToast("カメラ許可がないためデモ背景で表示中");
+      }
+    }
+
+    function takePhoto() {
+      const canvas = els.captureCanvas;
+      const ctx = canvas.getContext("2d");
+      const w = 900;
+      const h = 1200;
+      canvas.width = w;
+      canvas.height = h;
+
+      if (state.stream && els.cameraVideo.readyState >= 2 && els.cameraVideo.style.display !== "none") {
+        const vw = els.cameraVideo.videoWidth || w;
+        const vh = els.cameraVideo.videoHeight || h;
+        const scale = Math.max(w / vw, h / vh);
+        const sw = w / scale;
+        const sh = h / scale;
+        const sx = (vw - sw) / 2;
+        const sy = (vh - sh) / 2;
+        ctx.drawImage(els.cameraVideo, sx, sy, sw, sh, 0, 0, w, h);
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, "#cfeafa");
+        grad.addColorStop(0.55, "#e9f6fd");
+        grad.addColorStop(0.55, "#f8f2e8");
+        grad.addColorStop(1, "#ede2d0");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#486b80";
+        ctx.font = "28px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("DEMO CAPTURE（ガイドは写りません）", w / 2, h / 2);
+      }
+
+      // Film date stamp
+      ctx.fillStyle = "#ff9a4a";
+      ctx.font = "bold 32px monospace";
+      ctx.textAlign = "right";
+      ctx.fillText("'26 12 30", w - 36, h - 36);
+
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+      state.lastPhotoDataUrl = dataUrl;
+      els.capturedImg.src = dataUrl;
+      els.downloadLink.href = dataUrl;
+
+      const shareText = `「${state.currentCard.title}」で撮ってみたよ！\n#ぬい撮りガチャ #ぬい撮り`;
+      els.xPostLink.href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+      els.photoModal.classList.add("open");
+    }
+
+    async function shareCapturedPhoto() {
+      const shareText = `「${state.currentCard.title}」で撮ってみたよ！ #ぬい撮りガチャ #ぬい撮り`;
+      if (navigator.share && state.lastPhotoDataUrl) {
+        try {
+          const res = await fetch(state.lastPhotoDataUrl);
+          const blob = await res.blob();
+          const file = new File([blob], "nuidori-gacha.jpg", { type: "image/jpeg" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: "ぬい撮りガチャ",
+              text: shareText
+            });
+            return;
+          }
+          await navigator.share({ title: "ぬい撮りガチャ", text: shareText });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      showToast("「写真を保存」してからインスタやXに投稿してね！");
+    }
+
+    // Event bindings
+    els.planToggle.addEventListener("click", () => {
+      state.isPro = !state.isPro;
+      renderPlanState();
+      showToast(state.isPro ? "👑 有料版（980円）プレビューに切替" : "無料版プレビューに切替");
+    });
+
+    els.unlockProQuick.addEventListener("click", () => {
+      state.isPro = true;
+      renderPlanState();
+      showToast("👑 有料版プレビュー：ガイド調整が解放されました！");
+    });
+
+    els.categoryRow.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activeCat = btn.dataset.cat;
+        els.categoryRow.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (els.gachaResult.style.display !== "none") {
+          spinGacha();
+        }
+      });
+    });
+
+    els.spinBtnIntro.addEventListener("click", spinGacha);
+    els.spinBtn.addEventListener("click", spinGacha);
+    els.camSpinBtn.addEventListener("click", spinGacha);
+
+    els.favBtn.addEventListener("click", () => {
+      const id = state.currentCard.id;
+      if (state.favorites.has(id)) {
+        state.favorites.delete(id);
+      } else {
+        if (!state.isPro && state.favorites.size >= 5) {
+          showToast("無料版のお気に入りは5件まで！");
+          return;
+        }
+        state.favorites.add(id);
+      }
+      renderCard();
+    });
+
+    els.openCamFromCard.addEventListener("click", () => switchScreen("camera"));
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchScreen(btn.dataset.screen));
+    });
+
+    els.toggleGuideBtn.addEventListener("click", () => {
+      state.guideVisible = !state.guideVisible;
+      applyGuideTransform();
+    });
+
+    els.toggleDemoBtn.addEventListener("click", () => {
+      if (state.stream) {
+        state.stream.getTracks().forEach(t => t.stop());
+        state.stream = null;
+      }
+      els.cameraVideo.style.display = "none";
+      els.demoBg.style.display = "flex";
+      showToast("デモ背景に切り替えました");
+    });
+
+    els.flipGuideBtn.addEventListener("click", () => {
+      if (!state.isPro) return;
+      state.guideFlipped = !state.guideFlipped;
+      applyGuideTransform();
+    });
+
+    els.opacityRange.addEventListener("input", e => {
+      state.guideOpacity = Number(e.target.value) / 100;
+      applyGuideTransform();
+    });
+
+    els.scaleRange.addEventListener("input", e => {
+      state.guideScale = Number(e.target.value) / 100;
+      applyGuideTransform();
+    });
+
+    els.startRealCamBtn.addEventListener("click", startCamera);
+    els.shutterBtn.addEventListener("click", takePhoto);
+    els.sharePhotoBtn.addEventListener("click", shareCapturedPhoto);
+    els.closeModalBtn.addEventListener("click", () => els.photoModal.classList.remove("open"));
+
+    // PWA install prompt handling
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    async function handleInstallClick() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+      } else {
+        els.installModal.classList.add("open");
+      }
+    }
+
+    els.installAppBtn.addEventListener("click", handleInstallClick);
+    els.installAppBtnResult.addEventListener("click", handleInstallClick);
+
+    els.closeInstallModalBtn.addEventListener("click", () => {
+      els.installModal.classList.remove("open");
+    });
+
+    // Init
+    renderCard();
+    renderPlanState();
+  </script>
+</body>
+</html>
