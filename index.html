@@ -99,12 +99,12 @@
     /* Main content */
     main {
       flex: 1;
-      padding: 16px 16px 190px;
+      padding: 14px 16px 150px;
       overflow-y: auto;
     }
 
     main.camera-active {
-      padding: 0 0 160px;
+      padding: 0 0 110px;
       background: #e8f5fc;
     }
 
@@ -396,7 +396,7 @@
 
     .sticky-result-actions {
       position: fixed;
-      bottom: 122px;
+      bottom: 60px;
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
@@ -684,7 +684,7 @@
       align-items: center;
       justify-content: space-around;
       position: fixed;
-      bottom: 62px;
+      bottom: 0;
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
@@ -726,7 +726,7 @@
     /* Ad banner (Free mode only, hidden in camera) */
     .ad-banner {
       position: fixed;
-      bottom: 62px;
+      bottom: 0;
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
@@ -784,20 +784,20 @@
       font-size: 12px;
     }
 
-    /* Bottom navigation */
+    /* Top navigation (avoids Netlify badge at bottom-right) */
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
+      position: sticky;
+      top: 44px;
       width: 100%;
-      max-width: 430px;
-      height: 62px;
+      height: 54px;
       background: #ffffff;
-      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      z-index: 25;
+      z-index: 19;
+    }
+    .app-shell:has(main.camera-active) .bottom-nav {
+      top: 0;
     }
 
     .nav-btn {
@@ -909,6 +909,25 @@
         </div>
       </div>
     </header>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-screen="gacha" type="button">
+        <span class="ico">🎞️</span>
+        <span>ガチャ</span>
+      </button>
+      <button class="nav-btn" data-screen="catalog" type="button">
+        <span class="ico">📒</span>
+        <span>構図図鑑</span>
+      </button>
+      <button class="nav-btn" data-screen="camera" type="button">
+        <span class="ico">📷</span>
+        <span>カメラ</span>
+      </button>
+      <button class="nav-btn" data-screen="kit" type="button">
+        <span class="ico">🧺</span>
+        <span>おとも</span>
+      </button>
+    </nav>
 
     <main id="mainArea">
       <!-- Screen 1: Gacha -->
@@ -1080,25 +1099,6 @@
       <span>📖 このアプリの作者が書いた本<br>ぬい撮りのコツ＆アイデア５０ <span class="pr-mark">PR</span></span>
       <span class="ad-cta">Amazonで見る</span>
     </a>
-
-    <nav class="bottom-nav">
-      <button class="nav-btn active" data-screen="gacha" type="button">
-        <span class="ico">🎞️</span>
-        <span>ガチャ</span>
-      </button>
-      <button class="nav-btn" data-screen="catalog" type="button">
-        <span class="ico">📒</span>
-        <span>構図図鑑</span>
-      </button>
-      <button class="nav-btn" data-screen="camera" type="button">
-        <span class="ico">📷</span>
-        <span>カメラ</span>
-      </button>
-      <button class="nav-btn" data-screen="kit" type="button">
-        <span class="ico">🧺</span>
-        <span>おとも</span>
-      </button>
-    </nav>
   </div>
 
   <!-- Photo Preview Modal -->
