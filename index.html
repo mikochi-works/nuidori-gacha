@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-  <title>ぬい撮りガチャ - フィルムカメラ風 ぬい撮り構図アプリ</title>
+  <title>ぬい撮りガチャ - ぬい撮り構図＆カメラアプリ</title>
   <style>
     :root {
       --bg: #e8f5fc;
@@ -127,6 +127,7 @@
     }
 
     .category-row {
+      flex-wrap: wrap;
       display: flex;
       gap: 8px;
       overflow-x: auto;
@@ -359,31 +360,31 @@
       background: var(--paper);
       border: 1px solid var(--border);
       border-radius: 22px;
-      padding: 26px 18px 22px;
+      padding: 18px 16px 16px;
       text-align: center;
       box-shadow: 0 10px 28px rgba(45, 92, 122, 0.08);
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     .gacha-machine {
-      width: 148px;
-      height: 156px;
-      margin: 0 auto 14px;
+      width: 108px;
+      height: 114px;
+      margin: 0 auto 8px;
       display: block;
     }
 
     .gacha-hero-title {
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 800;
-      margin: 0 0 8px;
+      margin: 0 0 6px;
       color: var(--ink);
     }
 
     .gacha-hero-desc {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
-      line-height: 1.6;
-      margin: 0 0 18px;
+      line-height: 1.5;
+      margin: 0 0 12px;
     }
 
     .action-row {
@@ -795,7 +796,7 @@
       background: #ffffff;
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       z-index: 25;
     }
 
@@ -885,19 +886,17 @@
     .toast.show {
       opacity: 1;
     }
-    #feedback {width:min(92vw,380px);max-height:90dvh;margin:auto;padding:22px;border:0;border-radius:22px;color:#55443b;background:#fffaf4;text-align:center}
-    #feedback::backdrop {background:#35281d66}
-    #feedback textarea {width:100%;box-sizing:border-box;border:1px solid #cebbaa;border-radius:12px;padding:10px;font:inherit;font-size:16px;margin:12px 0}
-    #feedback button, .feedback-open {font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #dac7b8;padding:10px;border-radius:16px}
-    .feedback-open {display:block;margin:12px auto;font-size:14px}
-    #feedback [aria-pressed=true], #feedbackShare {background:#81483c;color:white}
-    #feedback p {font-size:13px;margin:10px 0}
-    #feedbackChoices {display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-    #feedbackChoices button {font-size:12px;padding:10px 0}
-    #feedbackChoices button::first-line {font-size:26px}
-    #feedbackShare {width:100%;background:#a74559;border:0;font-weight:bold}
-    #feedback button:disabled {opacity:.65}
-    #feedback [role=status] {font-weight:bold;color:#92415a;font-size:16px}
+    .ofuse-link {width:100%;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;padding:11px 12px;margin:0 0 10px;border-radius:12px;text-decoration:none;font-weight:600;box-sizing:border-box;background:#fff6ed;color:#7a442a;border:1px solid #f0cfb4}
+    #screen-kit { color:#614637; }
+    #screen-kit h2 {font-size:21px;margin:4px 0 8px}
+    #screen-kit p {font-size:13px;line-height:1.7;margin:0 0 14px}
+    .kit-item {background:#fffdf9;border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 4px 14px #38546c10;display:grid;grid-template-columns:1fr;gap:10px}
+    .kit-item:has(img) {grid-template-columns:34% 1fr;align-items:center}
+    .kit-item img {width:100%;border-radius:16px}
+    .kit-item h3 {margin:0 0 6px;font-size:16px}
+    .kit-item small {line-height:1.65;font-size:13px;color:#685b52}
+    .kit-item a {grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:14px;background:#ffebd7;color:#733d24;font-size:14px;font-weight:bold;text-decoration:none}
+    #screen-kit .kit-note {font-size:12px;color:#584f48}
   </style>
 </head>
 <body>
@@ -907,7 +906,6 @@
         <span class="brand-dot"></span>
         <div>
           <div class="brand-title">ぬい撮りガチャ</div>
-          <div class="brand-sub">FILM EDITION / PROTOTYPE</div>
         </div>
       </div>
     </header>
@@ -921,6 +919,8 @@
           <button class="cat-btn" data-cat="cafe">☕ カフェ</button>
           <button class="cat-btn" data-cat="outdoor">🌷 おでかけ</button>
           <button class="cat-btn" data-cat="home">🏠 おうち</button>
+          <button class="cat-btn" data-cat="pair">🧸 ふたり</button>
+          <button class="cat-btn" data-cat="newyear">🎍 お正月</button>
         </div>
 
         <!-- Initial Gacha Front View -->
@@ -950,16 +950,16 @@
             シーンを選んでガチャを回すと、<br />
             おすすめの構図とお手本ガイドが出てくるよ！
           </p>
-          <p class="test-note">🎁 全機能無料・登録不要<br>構図図鑑から好きなお題を選んで撮影できるよ</p>
+          <p class="test-note">🎁 全機能無料・登録不要<br>全73種類！ 引いたお題は構図図鑑に残るよ</p>
           <button class="btn-accent" id="spinBtnIntro" type="button" style="padding:16px;font-size:16px;margin-bottom:10px;">🎲 ガチャを回す！</button>
-          <button class="feedback-open" type="button">💌 匿名で感想を送る</button>
+          <a class="ofuse-link" href="https://ofuse.me/ab34c6de" target="_blank" rel="noopener noreferrer">💌 感想・応援を送る（OFUSE）</a>
           <button class="btn-sub" id="installAppBtn" type="button">📲 ホーム画面に追加してアプリみたいに使う</button>
           <p class="associate-note">Amazonのアソシエイトとして、ぬい撮りガチャは適格販売により収入を得ています。</p>
         </div>
 
         <!-- Gacha Result View -->
         <div id="gachaResult" style="display:none;">
-          <button class="feedback-open" type="button">💌 匿名で感想を送る</button>
+          <a class="ofuse-link" href="https://ofuse.me/ab34c6de" target="_blank" rel="noopener noreferrer" style="padding:9px 12px;font-size:12.5px;">💌 感想・応援を送る（OFUSE）</a>
           <button class="btn-sub" id="installAppBtnResult" type="button" style="margin-bottom:12px;padding:9px 12px;font-size:12.5px;">📲 ホーム画面に追加してアプリみたいに使う</button>
 
           <article class="film-card" id="gachaCard">
@@ -981,6 +981,11 @@
               <div class="card-combo" id="cardCombo">カフェ × 前ボケ・目線合わせ</div>
               <ol class="mission-list" id="cardMissions"></ol>
               <div class="tip-box" id="cardTip"></div>
+              <details id="samplePhoto" hidden>
+                <summary id="samplePhotoTitle" style="cursor:pointer;padding:10px 0;font-weight:bold">📸 作者の作例と撮影のコツを見る</summary>
+                <img id="samplePhotoImg" loading="lazy" alt="" style="width:100%;border-radius:12px">
+                <p id="samplePhotoNote" style="font-size:13px;line-height:1.7"></p>
+              </details>
               <div class="book-ref">
                 <span id="cardBookRef">📖 コツ本 参照：お茶会・前ボケ</span>
                 <span>フィルムガイド付</span>
@@ -998,11 +1003,27 @@
       <!-- Screen 2: Catalog -->
       <section id="screen-catalog" class="screen">
         <p class="section-label">COMPOSITION ARCHIVE</p>
+        <div class="category-row" id="catalogFilterRow" style="margin-bottom:10px;">
+          <button class="cat-btn active" data-filter="all" type="button">📒 すべて</button>
+          <button class="cat-btn" data-filter="fav" type="button">❤️ お気に入り</button>
+        </div>
         <div class="catalog-note" id="catalogNote"></div>
         <div class="catalog-grid" id="catalogGrid"></div>
       </section>
 
       <!-- Screen 3: Camera -->
+      <section id="screen-kit" class="screen">
+        <h2>🧺 ぬい撮りのおとも</h2>
+        <p>ぬいと一緒におでかけする日に。移動中や撮影のときに役立つグッズを集めたよ。</p>
+        <p class="kit-note">イラストは使用イメージです。商品の形や色はリンク先で確認してね。<br>Amazonのアソシエイトとして、ぬい撮りガチャは適格販売により収入を得ています。</p>
+        <article class="kit-item"><img src="kit-clip.svg" alt=""><div><h3>ぬい用カラビナ</h3><small>移動中にぬいポーチをバッグにつなぐよ。ポーチの持ち手が通る開き幅か確認してね。</small></div><a href="https://www.amazon.co.jp/dp/B0G5M5F2WM/ref=cm_sw_r_as_gl_api_gl_i_ZFGXPA9H5TG6MT8G0Q5Z?linkCode=ml1&amp;tag=shiu31-22&amp;linkId=67c9f29285e18738d921fccdea0536da" target="_blank" rel="sponsored noopener noreferrer" aria-label="ぬい用カラビナをAmazonで見る（PR）"><span class="pr-mark">PR</span> Amazonで見る ↗</a></article>
+        <article class="kit-item"><img src="kit-pouch.svg" alt=""><div><h3>ぬいポーチ</h3><small>移動中の汚れを防ぎやすいよ。帽子やお耳まで入るように、内寸をチェック。</small></div><a href="https://www.amazon.co.jp/dp/B0D3LGHC9L/ref=cm_sw_r_as_gl_api_gl_i_1K3NFSDSJ8G9JEGBJW5Z?linkCode=ml1&amp;tag=shiu31-22&amp;linkId=9fca6e70e2937d1e4522330c9719e49f" target="_blank" rel="sponsored noopener noreferrer" aria-label="ぬいポーチをAmazonで見る（PR）"><span class="pr-mark">PR</span> Amazonで見る ↗</a></article>
+        <article class="kit-item"><img src="kit-light.svg" alt=""><div><h3>レフ板</h3><small>逆光でお顔が暗いときは、白い面で光を跳ね返してみて。まずは白いポストカードでも試せるよ。</small></div><a href="https://www.amazon.co.jp/dp/B07YFP77V6/ref=cm_sw_r_as_gl_api_gl_i_E36TZ9YG0T0HR1WZA78Y?linkCode=ml1&amp;tag=shiu31-22&amp;linkId=2207a633b136939959869cc8c58955b1" target="_blank" rel="sponsored noopener noreferrer" aria-label="レフ板をAmazonで見る（PR）"><span class="pr-mark">PR</span> Amazonで見る ↗</a></article>
+        <article class="kit-item"><img src="kit-stick.svg" alt=""><div><h3>ぬい撮り棒</h3><small>お花とお顔の高さを合わせたいときに。ぬいを支える手を画面の外に出せるよ。</small></div><a href="https://www.amazon.co.jp/dp/B0GK25JLJZ/ref=cm_sw_r_as_gl_api_gl_i_XGXQP7FNH8ERGH411YBT?linkCode=ml1&amp;tag=shiu31-22&amp;linkId=b64c39e3c5fa2fd9995daa46e4179d99" target="_blank" rel="sponsored noopener noreferrer" aria-label="ぬい撮り棒をAmazonで見る（PR）"><span class="pr-mark">PR</span> Amazonで見る ↗</a></article>
+        <article class="kit-item"><img src="kit-wipes.svg" alt=""><div><h3>ウェットシート</h3><small>おでかけ先で汚れが気になったときに。ぬいに使う前に、シートの用途とぬいの素材・お手入れ表示を確認してね。</small></div><a href="https://www.amazon.co.jp/dp/B089TF4TQ6/ref=cm_sw_r_as_gl_api_gl_i_J1HWA5VPNR1PGJPM6A32?linkCode=ml1&amp;tag=shiu31-22&amp;linkId=77f1ae40135295cfca42e9e2dd08504e" target="_blank" rel="sponsored noopener noreferrer" aria-label="ウェットシートをAmazonで見る（PR）"><span class="pr-mark">PR</span> Amazonで見る ↗</a></article>
+        <article class="kit-item"><img src="kit-stand.svg" alt=""><div><h3>ぬいぐるみスタンド</h3><small>カフェで後ろにころんと倒れちゃう子に。背中側から支えると、両手でスマホを構えられるよ。</small></div><a href="https://www.amazon.co.jp/dp/B0GW595VSS/ref=cm_sw_r_as_gl_api_gl_i_3BSEYNNQQKE5XHWZEQHW?linkCode=ml1&amp;tag=shiu31-22&amp;linkId=8eb1799f6bce4150d3535735b1d23043" target="_blank" rel="sponsored noopener noreferrer" aria-label="ぬいぐるみスタンドをAmazonで見る（PR）"><span class="pr-mark">PR</span> Amazonで見る ↗</a></article>
+      </section>
+
       <section id="screen-camera" class="screen">
         <div class="camera-wrap">
           <div class="cam-header">
@@ -1073,6 +1094,10 @@
         <span class="ico">📷</span>
         <span>カメラ</span>
       </button>
+      <button class="nav-btn" data-screen="kit" type="button">
+        <span class="ico">🧺</span>
+        <span>おとも</span>
+      </button>
     </nav>
   </div>
 
@@ -1088,7 +1113,7 @@
       </div>
       <a href="https://x.com/hashtag/%E3%81%AC%E3%81%84%E6%92%AE%E3%82%8A%E3%82%AC%E3%83%81%E3%83%A3?f=live" target="_blank" rel="noopener noreferrer" class="btn-sub" style="display:block;text-decoration:none;margin-bottom:8px;font-size:12.5px;">👀 みんなの #ぬい撮りガチャ を見る</a>
       <a id="photoBook" target="_blank" rel="sponsored noopener noreferrer">
-        次の一枚に、どんな工夫をしてみる？ <span class="pr-mark">PR</span>
+        次の一枚のヒント、見てみる？ <span class="pr-mark">PR</span>
         <strong>📖 ぬい撮りのコツ＆アイデア５０</strong>
         アプリ作者の本を <b>Amazonで見る ↗</b>
       </a>
@@ -1122,6 +1147,7 @@
   <div class="toast" id="toast"></div>
   <canvas id="captureCanvas" style="display:none;"></canvas>
 
+  <script src="./ideas.js"></script>
   <script>
     const COMPOSITIONS = [
       {
@@ -1139,6 +1165,10 @@
         ],
         tip: "💡 カップを手前に置くと、ぬいの小ささと可愛さがぐっと引き立つよ！",
         bookRef: "📖 コツ本 参照：お茶会・前ボケ",
+        photo: "samples/teatime.jpg",
+        photoTitle: "🍵 作者の作例と撮影のコツを見る",
+        photoAlt: "手前のティーカップとポットの後ろからぬいぐるみが顔を出す写真",
+        photoNote: "手前のカップやポットを少しぼかして、奥のぬいのお顔にピントを合わせると素敵なティータイムの1枚になるよ。",
         svg: `
           <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
             <rect width="300" height="225" fill="none"/>
@@ -1287,6 +1317,11 @@
         bookRef: "📖 コツ本 参照：19 視線の先の余白",
         svg: `
           <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#d48806"/>
+              </marker>
+            </defs>
             <circle cx="222" cy="102" r="30" fill="rgba(255,190,133,0.14)" stroke="#e06d44" stroke-width="2.5"/>
             <ellipse cx="222" cy="158" rx="26" ry="30" fill="none" stroke="#e06d44" stroke-width="2.2"/>
             <path d="M254 102 L278 102" stroke="#d48806" stroke-width="2" marker-end="url(#arrow)"/>
@@ -1355,7 +1390,7 @@
         missions: [
           "テーブルの真ん中にスイーツを置いて、すぐ後ろにぬいを配置",
           "正面からぬいとスイーツが縦に並ぶように構える",
-          "ぬいの目線に合わせて笑顔っぽくパシャッ！"
+          "ぬいの目線に合わせて、笑って見える角度でパシャッ！"
         ],
         tip: "💡 スイーツがぬいの体より少し小さく見える距離だと、ちょうどいいサイズ感になるよ。",
         bookRef: "📖 コツ本 参照：第三章 日の丸構図",
@@ -1510,7 +1545,7 @@
           "少し斜め上からふんわり見下ろすように構える",
           "やわらかい光の中でパシャッ！"
         ],
-        tip: "💡 上からのアングルはぬいが守ってあげたくなる可愛さに写るよ。",
+        tip: "💡 上から撮ると、守ってあげたくなる可愛さに写るよ。",
         bookRef: "📖 コツ本 参照：第四章 上からのアングル",
         svg: `
           <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
@@ -1564,6 +1599,10 @@
         ],
         tip: "💡 横一列より「斜め」に並べると、奥行きが出てぐっとプロっぽい写真になるよ。",
         bookRef: "📖 コツ本 参照：第七章 ぬいぐるみの行進",
+        photo: "samples/parade.jpg",
+        photoTitle: "🐾 作者の作例と撮影のコツを見る",
+        photoAlt: "レンガの上を3体のぬいぐるみが斜め一列に並んで行進している写真",
+        photoNote: "一番手前の子にピントを合わせて、後ろの子たちをふんわりぼかすと、みんなでトコトコ歩いているみたいに見えるよ！",
         svg: `
           <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
             <line x1="40" y1="196" x2="260" y2="62" stroke="rgba(43,93,124,0.35)" stroke-width="1.8" stroke-dasharray="5 4"/>
@@ -1589,6 +1628,10 @@
         ],
         tip: "💡 お出かけ前の「準備できたよ！」ショットとしてもSNSで人気だよ。",
         bookRef: "📖 コツ本 参照：第七章 日常と小物",
+        photo: "samples/bag-peek.jpg",
+        photoTitle: "👜 作者の作例と撮影のコツを見る",
+        photoAlt: "黒いバッグのポケットから2体のぬいぐるみが顔を出している写真",
+        photoNote: "バッグの外ポケットから目元だけちらっと出すと、「連れてって！」って言ってるみたいで可愛いよ。",
         svg: `
           <svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
             <circle cx="150" cy="88" r="32" fill="rgba(255,190,133,0.18)" stroke="#e06d44" stroke-width="2.5"/>
@@ -1600,9 +1643,32 @@
       }
     ];
 
+    addIdeas(COMPOSITIONS);
+    const discovered = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem('discovered-v1') || '[]');
+      for (const card of COMPOSITIONS) if (saved.includes(card.id)) discovered.add(card.id);
+    } catch {}
+    const rounds = new Map();
+    function drawCard(category) {
+      const pool = COMPOSITIONS.filter(c => category === 'all' || c.cat === category);
+      let left = rounds.get(category);
+      if (!left?.length) {
+        left = pool.slice();
+        rounds.set(category, left);
+      }
+      const fresh = left.filter(c => !discovered.has(c.id));
+      const options = fresh.length ? fresh : left;
+      const other = options.filter(c => !discovered.has(c.id) || c !== state.currentCard);
+      const choices = other.length ? other : options;
+      const card = choices[Math.floor(Math.random()*choices.length)];
+      left.splice(left.indexOf(card),1);
+      return card;
+    }
     const state = {
       activeScreen: "gacha",
       activeCat: "all",
+      catalogFilter: "all",
       currentCard: COMPOSITIONS[0],
       favorites: new Set(),
       guideVisible: true,
@@ -1611,6 +1677,18 @@
       guideScale: 1,
       stream: null
     };
+    try {
+      const savedFavs = JSON.parse(localStorage.getItem('favorites-v1') || '[]');
+      for (const card of COMPOSITIONS) if (savedFavs.includes(card.id)) state.favorites.add(card.id);
+    } catch {}
+
+    function getTodayStamp() {
+      const now = new Date();
+      const yy = String(now.getFullYear()).slice(-2);
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      return `'${yy} ${mm} ${dd}`;
+    }
 
     const els = {
       mainArea: document.getElementById("mainArea"),
@@ -1674,10 +1752,22 @@
       els.cardDiff.textContent = c.diff;
       els.cardCatBadge.textContent = c.catLabel;
       els.cardSvgWrap.innerHTML = c.svg;
+      const dateStampEl = document.getElementById("dateStamp");
+      if (dateStampEl) dateStampEl.textContent = getTodayStamp();
       els.cardTitle.textContent = c.title;
       els.cardCombo.textContent = c.combo;
       els.cardMissions.innerHTML = c.missions.map(m => `<li>${m}</li>`).join("");
       els.cardTip.textContent = c.tip;
+      const sample = document.getElementById('samplePhoto');
+      sample.hidden = !c.photo;
+      sample.open = false;
+      if (c.photo) {
+        document.getElementById('samplePhotoTitle').textContent = c.photoTitle || '📸 作者の作例と撮影のコツを見る';
+        const sampleImg = document.getElementById('samplePhotoImg');
+        sampleImg.src = c.photo;
+        sampleImg.alt = c.photoAlt || `${c.title}の作例写真`;
+        document.getElementById('samplePhotoNote').textContent = c.photoNote || '';
+      }
       els.cardBookRef.textContent = c.bookRef;
       els.favBtn.textContent = state.favorites.has(c.id) ? "❤️" : "♡";
 
@@ -1694,63 +1784,98 @@
       if (svg) {
         const flipX = state.guideFlipped ? -1 : 1;
         svg.style.transform = `scale(${flipX * state.guideScale}, ${state.guideScale})`;
+        svg.querySelectorAll("text").forEach(t => {
+          t.style.transformBox = "fill-box";
+          t.style.transformOrigin = "center";
+          t.style.transform = state.guideFlipped ? "scaleX(-1)" : "";
+        });
       }
       els.toggleGuideBtn.textContent = `ガイド: ${state.guideVisible ? "ON" : "OFF"}`;
+      els.flipGuideBtn.textContent = `左右反転: ${state.guideFlipped ? "ON" : "OFF"}`;
     }
 
 
     function renderCatalog() {
-      els.catalogNote.textContent = "好きな構図をタップすると、撮影画面が開くよ。";
+      const isFavOnly = state.catalogFilter === "fav";
+      const list = isFavOnly
+        ? COMPOSITIONS.filter(c => state.favorites.has(c.id))
+        : [...COMPOSITIONS].sort((a,b) => Number(discovered.has(b.id))-Number(discovered.has(a.id)));
 
-      els.catalogGrid.innerHTML = COMPOSITIONS.map(c => `
+      els.catalogNote.textContent = isFavOnly
+        ? `❤️ お気に入り ${list.length} 件　気に入った構図に♡をつけるとここにたまるよ。`
+        : `発見 ${discovered.size} / ${COMPOSITIONS.length}　ガチャで引いた構図は何度でも撮れるよ。記録はこのブラウザに保存されます。`;
+
+      if (isFavOnly && !list.length) {
+        els.catalogGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:28px 12px;color:var(--muted);font-size:13px;">まだお気に入りがないよ。<br>ガチャ結果の「♡」を押すとここにたまるよ！</div>`;
+        return;
+      }
+
+      els.catalogGrid.innerHTML = list.map(c => (!isFavOnly && !discovered.has(c.id)) ? `
+        <div class="catalog-item">
+          <div class="catalog-thumb" style="display:grid;place-items:center;font-size:32px;color:#5183a2">？</div>
+          <div class="catalog-meta">#${c.no}　${c.catLabel}</div>
+        </div>` : `
         <button class="catalog-item" data-id="${c.id}" type="button">
           <div class="catalog-thumb">
             ${c.svg}
           </div>
           <div class="catalog-meta">
-            <div class="catalog-no">FILM #${c.no}</div>
+            <div class="catalog-no">FILM #${c.no} ${state.favorites.has(c.id) ? "❤️" : ""}</div>
             <div class="catalog-name">${c.title}</div>
             <div class="catalog-tag">${c.catLabel}</div>
           </div>
         </button>
       `).join("");
 
-      els.catalogGrid.querySelectorAll(".catalog-item").forEach(btn => {
+      els.catalogGrid.querySelectorAll("button.catalog-item").forEach(btn => {
         btn.addEventListener("click", () => {
           const found = COMPOSITIONS.find(x => x.id === btn.dataset.id);
           if (found) {
             state.currentCard = found;
+            els.gachaIntro.style.display = "none";
+            els.gachaResult.style.display = "block";
             renderCard();
-            switchScreen("camera");
+            switchScreen("gacha");
           }
         });
       });
     }
 
     function spinGacha() {
-      const pool = state.activeCat === "all"
-        ? COMPOSITIONS
-        : COMPOSITIONS.filter(c => c.cat === state.activeCat);
-      if (!pool.length) return;
-
-      let next = pool[Math.floor(Math.random() * pool.length)];
-      if (pool.length > 1 && next.id === state.currentCard.id) {
-        next = pool[(pool.indexOf(next) + 1) % pool.length];
-      }
-
+      if (els.gachaCard.classList.contains("rolling")) return;
+      const next = drawCard(state.activeCat);
       els.gachaIntro.style.display = "none";
       els.gachaResult.style.display = "block";
 
       els.gachaCard.classList.add("rolling");
       setTimeout(() => {
         state.currentCard = next;
+        discovered.add(next.id);
+        try { localStorage.setItem('discovered-v1',JSON.stringify([...discovered])); } catch {}
+        renderCatalog();
         renderCard();
         els.gachaCard.classList.remove("rolling");
+        if (state.activeScreen === "gacha") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
         showToast(`🎲 #${next.no}「${next.title}」が出たよ！`);
       }, 180);
     }
 
+    function stopCamera() {
+      if (state.stream) {
+        state.stream.getTracks().forEach(t => t.stop());
+        state.stream = null;
+      }
+      els.cameraVideo.srcObject = null;
+      els.cameraVideo.style.display = "none";
+      els.demoBg.style.display = "flex";
+    }
+
     function switchScreen(name) {
+      if (name !== "camera" && state.stream) {
+        stopCamera();
+      }
       state.activeScreen = name;
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById(`screen-${name}`).classList.add("active");
@@ -1762,19 +1887,28 @@
       els.adBanner.classList.toggle("hidden", state.activeScreen === "camera");
     }
 
+    window.addEventListener("pagehide", stopCamera);
+
     async function startCamera() {
+      if (state.cameraStarting) return;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         showToast("この環境ではカメラを起動できないためデモ背景を使います");
         return;
       }
+      state.cameraStarting = true;
       try {
         if (state.stream) {
           state.stream.getTracks().forEach(t => t.stop());
+          state.stream = null;
         }
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: "environment" } },
           audio: false
         });
+        if (state.activeScreen !== "camera") {
+          stream.getTracks().forEach(t => t.stop());
+          return;
+        }
         state.stream = stream;
         els.cameraVideo.srcObject = stream;
         els.cameraVideo.style.display = "block";
@@ -1782,6 +1916,8 @@
         showToast("📷 カメラを起動したよ！");
       } catch (err) {
         showToast("カメラ許可がないためデモ背景で表示中");
+      } finally {
+        state.cameraStarting = false;
       }
     }
 
@@ -1820,7 +1956,7 @@
       ctx.fillStyle = "#ff9a4a";
       ctx.font = "bold 32px monospace";
       ctx.textAlign = "right";
-      ctx.fillText("'26 12 30", w - 36, h - 36);
+      ctx.fillText(getTodayStamp(), w - 36, h - 36);
 
       const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
       state.lastPhotoDataUrl = dataUrl;
@@ -1859,8 +1995,10 @@
     }
 
     // Event bindings
+
     els.categoryRow.querySelectorAll(".cat-btn").forEach(btn => {
       btn.addEventListener("click", () => {
+        if (els.gachaCard.classList.contains("rolling")) return;
         state.activeCat = btn.dataset.cat;
         els.categoryRow.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
@@ -1881,7 +2019,18 @@
       } else {
         state.favorites.add(id);
       }
+      try { localStorage.setItem('favorites-v1', JSON.stringify([...state.favorites])); } catch {}
       renderCard();
+      renderCatalog();
+    });
+
+    document.querySelectorAll("#catalogFilterRow .cat-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.catalogFilter = btn.dataset.filter;
+        document.querySelectorAll("#catalogFilterRow .cat-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderCatalog();
+      });
     });
 
     els.openCamFromCard.addEventListener("click", () => switchScreen("camera"));
@@ -1953,77 +2102,5 @@
     renderCard();
     renderCatalog();
   </script>
-<dialog id="feedback" aria-labelledby="feedbackTitle">
-  <form id="feedbackForm">
-    <strong id="feedbackTitle">ぬい撮りガチャ、どうだった？</strong>
-    <p>絵文字だけでもうれしいです♡</p>
-    <div id="feedbackChoices">
-      <button type="button" aria-pressed="false" value="最高！">😍<br>最高！</button>
-      <button type="button" aria-pressed="false" value="楽しい">😊<br>楽しい</button>
-      <button type="button" aria-pressed="false" value="ふつう">😐<br>ふつう</button>
-      <button type="button" aria-pressed="false" value="いまいち">🥲<br>いまいち</button>
-    </div>
-    <textarea rows="3" maxlength="300" aria-label="ひとこと（任意）" placeholder="ひとこと（任意）&#10;こんな構図がほしい！など"></textarea>
-    <p>名前も写真も送りません。<br>個人情報は書かないでね。</p>
-    <button id="feedbackShare">💌 感想を送る</button>
-  </form>
-  <p role="status"></p>
-  <button id="feedbackClose">とじる</button>
-</dialog>
-<script>
-(() => {
-  const endpoint = 'https://script.google.com/macros/s/AKfycbw-Y0aIQs_p0ppQ9a86a1Jtiz5my9qQpWdvSiXdovUuzYs8y3Lgm3gXfXAa8T9YQlkgjw/exec';
-  const box = document.querySelector('#feedback');
-  const form = box.querySelector('form');
-  const note = form.querySelector('textarea');
-  const status = box.querySelector('[role=status]');
-  const choices = form.querySelectorAll('[aria-pressed]');
-
-  let pending, busy = false;
-  document.querySelectorAll('.feedback-open').forEach(button => button.onclick = () => {
-    form.hidden = false;
-    status.textContent = '';
-    box.showModal();
-  });
-  box.oncancel = e => { if (busy) e.preventDefault(); };
-  box.querySelector('#feedbackClose').onclick = () => box.close();
-  choices.forEach(button => button.onclick = () => {
-    const selected = button.getAttribute('aria-pressed') === 'true';
-    choices.forEach(item => item.setAttribute('aria-pressed', String(item === button && !selected)));
-    status.textContent = '';
-  });
-  form.onsubmit = async event => {
-    event.preventDefault();
-    if (busy) return;
-    const mood = form.querySelector('[aria-pressed=true]')?.value || '';
-    const message = note.value.trim();
-    if (!mood && !message) return status.textContent = '気持ちを選ぶか、ひとこと書いてね。';
-    if (!endpoint) return status.textContent = 'ただいま準備中です。まだ送信されていません。';
-    if (pending?.mood !== mood || pending?.message !== message)
-      pending = {id:crypto.randomUUID(), mood, message};
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 18000);
-    busy = true;
-    box.querySelectorAll('button,textarea').forEach(el => el.disabled = true);
-    status.textContent = 'お届け中…';
-    try {
-      const response = await fetch(endpoint, {method:'POST', body:JSON.stringify(pending),
-        credentials:'omit', referrerPolicy:'no-referrer', signal:controller.signal});
-      if (!response.ok || (await response.json()).ok !== true) throw Error();
-      pending = null;
-      form.reset();
-      choices.forEach(item => item.setAttribute('aria-pressed','false'));
-      form.hidden = true;
-      status.textContent = '🧸 感想ありがとう♡';
-    } catch {
-      status.textContent = 'お届けを確認できませんでした。もう一度送ってね。';
-    } finally {
-      clearTimeout(timer);
-      busy = false;
-      box.querySelectorAll('button,textarea').forEach(el => el.disabled = false);
-    }
-  };
-})();
-</script>
 </body>
 </html>
