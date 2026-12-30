@@ -94,27 +94,7 @@
       letter-spacing: 0.12em;
     }
 
-    .plan-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.24);
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      color: #ffffff;
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
 
-    .plan-toggle.pro {
-      background: #fff3b0;
-      color: #223b4c;
-      border-color: #ffe27a;
-      font-weight: 700;
-    }
 
     /* Main content */
     main {
@@ -428,9 +408,6 @@
       margin-bottom: 0;
     }
 
-    .sticky-result-actions.no-ad {
-      bottom: 62px;
-    }
 
     .action-row .btn-accent,
     .action-row .btn-primary {
@@ -468,9 +445,6 @@
       padding: 0;
     }
 
-    .catalog-item.locked {
-      opacity: 0.72;
-    }
 
     .catalog-thumb {
       aspect-ratio: 4 / 3;
@@ -483,19 +457,6 @@
       height: 100%;
     }
 
-    .lock-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(45, 92, 122, 0.42);
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 600;
-      gap: 4px;
-    }
 
     .catalog-meta {
       padding: 8px 10px 10px;
@@ -716,14 +677,6 @@
       accent-color: var(--accent);
     }
 
-    .adjust-locked-msg {
-      font-size: 11.5px;
-      color: #c47d17;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
 
     .shutter-row {
       display: flex;
@@ -905,7 +858,7 @@
     #photoModal .modal-card {display:flex;flex-direction:column;max-height:100%;overflow:auto}
     #photoModal .modal-card > * {flex-shrink:0}
     #photoModal #capturedImg {flex-shrink:1;min-height:100px;max-height:70dvh;object-fit:contain;background:none;align-self:center}
-    #photoBook:not([hidden]) {display:block;text-decoration:none;background:#fff2e8;color:#653d2a;border:1px solid #f7c9ab;border-radius:12px;padding:8px 4px;margin-bottom:8px;font-size:12px;line-height:1.55}
+    #photoBook {display:block;text-decoration:none;background:#fff2e8;color:#653d2a;border:1px solid #f7c9ab;border-radius:12px;padding:8px 4px;margin-bottom:8px;font-size:12px;line-height:1.55}
     #photoBook strong {display:block;font-size:14px}
     #photoBook b {color:#99451e;text-decoration:underline}
     @media(max-height:650px) {
@@ -957,7 +910,6 @@
           <div class="brand-sub">FILM EDITION / PROTOTYPE</div>
         </div>
       </div>
-      <button id="planToggle" class="plan-toggle" type="button">無料版</button>
     </header>
 
     <main id="mainArea">
@@ -998,7 +950,7 @@
             シーンを選んでガチャを回すと、<br />
             おすすめの構図とお手本ガイドが出てくるよ！
           </p>
-          <p class="test-note">🎁 テスト中は全機能無料！<br>右上の「無料版」を押すと有料版の機能も試せるよ</p>
+          <p class="test-note">🎁 全機能無料・登録不要<br>構図図鑑から好きなお題を選んで撮影できるよ</p>
           <button class="btn-accent" id="spinBtnIntro" type="button" style="padding:16px;font-size:16px;margin-bottom:10px;">🎲 ガチャを回す！</button>
           <button class="feedback-open" type="button">💌 匿名で感想を送る</button>
           <button class="btn-sub" id="installAppBtn" type="button">📲 ホーム画面に追加してアプリみたいに使う</button>
@@ -1090,10 +1042,6 @@
                   <input type="range" id="scaleRange" min="70" max="135" value="100" />
                 </label>
               </div>
-              <div id="adjustLockedMsg" class="adjust-locked-msg" style="display:none;">
-                <span>🔒 ガイド調整は有料版（980円）で解放</span>
-                <button class="cam-mini-btn" id="unlockProQuick" type="button">有料版を試す</button>
-              </div>
             </div>
 
             <div class="shutter-row">
@@ -1139,7 +1087,7 @@
         <a id="xPostLink" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration:none;margin-bottom:0;padding:11px 8px;font-size:12.5px;background:#223b4c;">𝕏 タグ付き投稿</a>
       </div>
       <a href="https://x.com/hashtag/%E3%81%AC%E3%81%84%E6%92%AE%E3%82%8A%E3%82%AC%E3%83%81%E3%83%A3?f=live" target="_blank" rel="noopener noreferrer" class="btn-sub" style="display:block;text-decoration:none;margin-bottom:8px;font-size:12.5px;">👀 みんなの #ぬい撮りガチャ を見る</a>
-      <a id="photoBook" hidden target="_blank" rel="sponsored noopener noreferrer">
+      <a id="photoBook" target="_blank" rel="sponsored noopener noreferrer">
         次の一枚に、どんな工夫をしてみる？ <span class="pr-mark">PR</span>
         <strong>📖 ぬい撮りのコツ＆アイデア５０</strong>
         アプリ作者の本を <b>Amazonで見る ↗</b>
@@ -1653,7 +1601,6 @@
     ];
 
     const state = {
-      isPro: false,
       activeScreen: "gacha",
       activeCat: "all",
       currentCard: COMPOSITIONS[0],
@@ -1666,13 +1613,11 @@
     };
 
     const els = {
-      planToggle: document.getElementById("planToggle"),
       mainArea: document.getElementById("mainArea"),
       adBanner: document.getElementById("adBanner"),
       categoryRow: document.getElementById("categoryRow"),
       gachaIntro: document.getElementById("gachaIntro"),
       gachaResult: document.getElementById("gachaResult"),
-      stickyResultActions: document.getElementById("stickyResultActions"),
       spinBtnIntro: document.getElementById("spinBtnIntro"),
       installAppBtn: document.getElementById("installAppBtn"),
       installAppBtnResult: document.getElementById("installAppBtnResult"),
@@ -1701,9 +1646,6 @@
       flipGuideBtn: document.getElementById("flipGuideBtn"),
       opacityRange: document.getElementById("opacityRange"),
       scaleRange: document.getElementById("scaleRange"),
-      adjustControlsWrap: document.getElementById("adjustControlsWrap"),
-      adjustLockedMsg: document.getElementById("adjustLockedMsg"),
-      unlockProQuick: document.getElementById("unlockProQuick"),
       camSpinBtn: document.getElementById("camSpinBtn"),
       shutterBtn: document.getElementById("shutterBtn"),
       startRealCamBtn: document.getElementById("startRealCamBtn"),
@@ -1756,44 +1698,14 @@
       els.toggleGuideBtn.textContent = `ガイド: ${state.guideVisible ? "ON" : "OFF"}`;
     }
 
-    function renderPlanState() {
-      els.planToggle.textContent = state.isPro ? "👑 有料版(980円)" : "無料版";
-      els.planToggle.classList.toggle("pro", state.isPro);
-
-      // Ad banner: visible only on Free AND not in Camera screen
-      const showAd = !state.isPro && state.activeScreen !== "camera";
-      els.adBanner.classList.toggle("hidden", !showAd);
-      if (els.stickyResultActions) {
-        els.stickyResultActions.classList.toggle("no-ad", state.isPro);
-      }
-
-      // Guide adjustment controls: Pro only
-      els.adjustControlsWrap.style.display = state.isPro ? "grid" : "none";
-      els.flipGuideBtn.style.display = state.isPro ? "inline-block" : "none";
-      els.adjustLockedMsg.style.display = state.isPro ? "none" : "flex";
-
-      if (!state.isPro) {
-        state.guideOpacity = 0.55;
-        state.guideScale = 1;
-        state.guideFlipped = false;
-        els.opacityRange.value = "55";
-        els.scaleRange.value = "100";
-        applyGuideTransform();
-      }
-
-      renderCatalog();
-    }
 
     function renderCatalog() {
-      els.catalogNote.textContent = state.isPro
-        ? "👑 有料版モード：好きな構図をタップしてそのままカメラで撮影できます。"
-        : "無料版モード：構図の一覧を見られます。直接選んで撮影する機能は有料版（980円）で解放されます。";
+      els.catalogNote.textContent = "好きな構図をタップすると、撮影画面が開くよ。";
 
       els.catalogGrid.innerHTML = COMPOSITIONS.map(c => `
-        <button class="catalog-item ${state.isPro ? "" : "locked"}" data-id="${c.id}" type="button">
+        <button class="catalog-item" data-id="${c.id}" type="button">
           <div class="catalog-thumb">
             ${c.svg}
-            ${state.isPro ? "" : `<div class="lock-overlay"><span>🔒</span><span>有料版で直接選択</span></div>`}
           </div>
           <div class="catalog-meta">
             <div class="catalog-no">FILM #${c.no}</div>
@@ -1805,10 +1717,6 @@
 
       els.catalogGrid.querySelectorAll(".catalog-item").forEach(btn => {
         btn.addEventListener("click", () => {
-          if (!state.isPro) {
-            showToast("右上の「無料版」を押すと有料版も試せるよ！");
-            return;
-          }
           const found = COMPOSITIONS.find(x => x.id === btn.dataset.id);
           if (found) {
             state.currentCard = found;
@@ -1851,7 +1759,7 @@
       });
       els.mainArea.classList.toggle("camera-active", name === "camera");
       window.scrollTo(0, 0);
-      renderPlanState();
+      els.adBanner.classList.toggle("hidden", state.activeScreen === "camera");
     }
 
     async function startCamera() {
@@ -1923,7 +1831,6 @@
       els.xPostLink.href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
       const photoBook = document.getElementById("photoBook");
       photoBook.href = els.adBanner.href;
-      photoBook.hidden = state.isPro;
       els.photoModal.classList.add("open");
     }
 
@@ -1952,18 +1859,6 @@
     }
 
     // Event bindings
-    els.planToggle.addEventListener("click", () => {
-      state.isPro = !state.isPro;
-      renderPlanState();
-      showToast(state.isPro ? "👑 有料版（980円）プレビューに切替" : "無料版プレビューに切替");
-    });
-
-    els.unlockProQuick.addEventListener("click", () => {
-      state.isPro = true;
-      renderPlanState();
-      showToast("👑 有料版プレビュー：ガイド調整が解放されました！");
-    });
-
     els.categoryRow.querySelectorAll(".cat-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         state.activeCat = btn.dataset.cat;
@@ -1984,10 +1879,6 @@
       if (state.favorites.has(id)) {
         state.favorites.delete(id);
       } else {
-        if (!state.isPro && state.favorites.size >= 5) {
-          showToast("無料版のお気に入りは5件まで！");
-          return;
-        }
         state.favorites.add(id);
       }
       renderCard();
@@ -2015,7 +1906,6 @@
     });
 
     els.flipGuideBtn.addEventListener("click", () => {
-      if (!state.isPro) return;
       state.guideFlipped = !state.guideFlipped;
       applyGuideTransform();
     });
@@ -2061,7 +1951,7 @@
 
     // Init
     renderCard();
-    renderPlanState();
+    renderCatalog();
   </script>
 <dialog id="feedback" aria-labelledby="feedbackTitle">
   <form id="feedbackForm">
