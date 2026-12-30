@@ -124,7 +124,7 @@
     }
 
     main.camera-active {
-      padding: 0 0 72px;
+      padding: 0 0 160px;
       background: #e8f5fc;
     }
 
@@ -520,6 +520,10 @@
     }
 
     /* Camera screen */
+    .app-shell:has(main.camera-active) .topbar {
+      display: none;
+    }
+
     .camera-wrap {
       display: flex;
       flex-direction: column;
@@ -538,7 +542,19 @@
       font-size: 12.5px;
     }
 
+    .cam-header .cam-mini-btn {
+      white-space: nowrap;
+    }
+
+    #camCardTitle {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .cam-header-title {
+      min-width: 0;
+      margin-right: 8px;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -558,7 +574,10 @@
 
     .viewfinder {
       position: relative;
-      width: 100%;
+      /* Fit the whole frame between the header and the fixed shutter bar */
+      width: min(100%, calc((100dvh - 260px) * 0.75));
+      min-width: 210px;
+      margin: 0 auto;
       aspect-ratio: 3 / 4;
       background: #d8effb;
       overflow: hidden;
@@ -710,7 +729,17 @@
       display: flex;
       align-items: center;
       justify-content: space-around;
-      padding-top: 4px;
+      position: fixed;
+      bottom: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: 88px;
+      padding: 0 16px;
+      background: #e8f5fc;
+      border-top: 1px solid var(--border);
+      z-index: 18;
     }
 
     .shutter-btn {
@@ -866,7 +895,8 @@
     }
 
     .modal-card img {
-      width: 100%;
+      max-width: 100%;
+      max-height: calc(100dvh - 310px);
       border-radius: 10px;
       margin-bottom: 12px;
       background: #1d1b1a;
@@ -1789,6 +1819,7 @@
         b.classList.toggle("active", b.dataset.screen === name);
       });
       els.mainArea.classList.toggle("camera-active", name === "camera");
+      window.scrollTo(0, 0);
       renderPlanState();
     }
 
