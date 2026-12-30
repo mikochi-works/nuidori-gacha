@@ -902,6 +902,17 @@
       background: #1d1b1a;
     }
 
+    #photoModal .modal-card {display:flex;flex-direction:column;max-height:100%;overflow:auto}
+    #photoModal .modal-card > * {flex-shrink:0}
+    #photoModal #capturedImg {flex-shrink:1;min-height:100px;max-height:70dvh;object-fit:contain;background:none;align-self:center}
+    #photoBook:not([hidden]) {display:block;text-decoration:none;background:#fff2e8;color:#653d2a;border:1px solid #f7c9ab;border-radius:12px;padding:8px 4px;margin-bottom:8px;font-size:12px;line-height:1.55}
+    #photoBook strong {display:block;font-size:14px}
+    #photoBook b {color:#99451e;text-decoration:underline}
+    @media(max-height:650px) {
+      #photoModal {padding:6px}
+      #photoModal .modal-card {padding:8px}
+      #photoModal .section-label {display:none}
+    }
     .toast {
       position: fixed;
       top: 66px;
@@ -1128,6 +1139,11 @@
         <a id="xPostLink" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration:none;margin-bottom:0;padding:11px 8px;font-size:12.5px;background:#223b4c;">𝕏 タグ付き投稿</a>
       </div>
       <a href="https://x.com/hashtag/%E3%81%AC%E3%81%84%E6%92%AE%E3%82%8A%E3%82%AC%E3%83%81%E3%83%A3?f=live" target="_blank" rel="noopener noreferrer" class="btn-sub" style="display:block;text-decoration:none;margin-bottom:8px;font-size:12.5px;">👀 みんなの #ぬい撮りガチャ を見る</a>
+      <a id="photoBook" hidden target="_blank" rel="sponsored noopener noreferrer">
+        次の一枚に、どんな工夫をしてみる？ <span class="pr-mark">PR</span>
+        <strong>📖 ぬい撮りのコツ＆アイデア５０</strong>
+        アプリ作者の本を <b>Amazonで見る ↗</b>
+      </a>
       <button class="btn-sub" id="closeModalBtn" type="button" style="padding:9px;">とじる</button>
     </div>
   </div>
@@ -1905,6 +1921,9 @@
 
       const shareText = `「${state.currentCard.title}」で撮ってみたよ！\n#ぬい撮りガチャ #ぬい撮り`;
       els.xPostLink.href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+      const photoBook = document.getElementById("photoBook");
+      photoBook.href = els.adBanner.href;
+      photoBook.hidden = state.isPro;
       els.photoModal.classList.add("open");
     }
 
