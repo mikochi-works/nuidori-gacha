@@ -1976,7 +1976,7 @@
       els.capturedImg.src = dataUrl;
       els.downloadLink.href = dataUrl;
 
-      const shareText = `「${state.currentCard.title}」で撮ってみたよ！\n#ぬい撮りガチャ #ぬい撮り`;
+      const shareText = `「${state.currentCard.title}」で撮ってみたよ！\n#ぬい撮りガチャ #ぬい撮り\nhttps://nuidori-gacha.pages.dev`;
       els.xPostLink.href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
       const photoBook = document.getElementById("photoBook");
       photoBook.href = els.adBanner.href;
@@ -1984,7 +1984,7 @@
     }
 
     async function shareCapturedPhoto() {
-      const shareText = `「${state.currentCard.title}」で撮ってみたよ！ #ぬい撮りガチャ #ぬい撮り`;
+      const shareText = `「${state.currentCard.title}」で撮ってみたよ！ #ぬい撮りガチャ #ぬい撮り\nhttps://nuidori-gacha.pages.dev`;
       if (navigator.share && state.lastPhotoDataUrl) {
         try {
           const res = await fetch(state.lastPhotoDataUrl);
@@ -1998,7 +1998,7 @@
             });
             return;
           }
-          await navigator.share({ title: "ぬい撮りガチャ", text: shareText });
+          await navigator.share({ title: "ぬい撮りガチャ", text: shareText, url: "https://nuidori-gacha.pages.dev" });
           return;
         } catch (err) {
           if (err && err.name === "AbortError") return;
