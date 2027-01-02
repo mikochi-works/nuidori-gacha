@@ -1983,6 +1983,8 @@
       } catch {
         // Preview and download still work without File support.
       }
+      // Keep the caption paired with the captured frame, even if the card changes.
+      state.lastPhotoCaption = `「${state.currentCard.title}」で撮ってみたよ！\n#ぬい撮りガチャ #ぬい撮り`;
       els.capturedImg.src = dataUrl;
       els.downloadLink.href = dataUrl;
 
@@ -1991,25 +1993,12 @@
       els.photoModal.classList.add("open");
     }
 
-    function getShareText() {
-      return `「${state.currentCard.title}」で撮ってみたよ！\n#ぬい撮りガチャ #ぬい撮り\nhttps://nuidori-gacha.pages.dev`;
-    }
-
-    async function copyShareText() {
-      const text = getShareText();
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast("投稿文をコピーしたよ！貼り付けて使ってね");
-      } catch {
-        window.prompt("投稿文を選択してコピーしてね", text);
-      }
-    }
-
     async function shareCapturedPhoto() {
       const file = state.lastPhotoFile;
       const fallback = "上の写真を長押しして保存してからXに貼ってね！";
       try {
-        const data = { files: [file] };
+        // A URL can replace the attachment with a link preview in X.
+        const data = { files: [file], text: state.lastPhotoCaption };
         if (!file || !navigator.share || (navigator.canShare && !navigator.canShare(data))) {
           showToast(fallback);
           return;
