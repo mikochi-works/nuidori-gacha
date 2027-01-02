@@ -2103,6 +2103,22 @@
     els.shutterBtn.addEventListener("click", takePhoto);
     els.sharePhotoBtn.addEventListener("click", shareCapturedPhoto);
     els.copyShareTextBtn.addEventListener("click", copyShareText);
+    els.downloadLink.addEventListener("click", async (e) => {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (!isIOS) return;
+      e.preventDefault();
+      const file = state.lastPhotoFile;
+      const data = { files: [file] };
+      if (file && navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+        try {
+          await navigator.share(data);
+          return;
+        } catch (err) {
+          if (err?.name === "AbortError") return;
+        }
+      }
+      showToast('上の写真を長押し→「"写真"に保存」してね！');
+    });
     els.closeModalBtn.addEventListener("click", () => els.photoModal.classList.remove("open"));
 
     // PWA install prompt handling
