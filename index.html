@@ -1119,12 +1119,12 @@
     <div class="modal-card">
       <p class="section-label" style="margin-bottom:8px;">CAPTURED PHOTO（ガイドなし）</p>
       <img id="capturedImg" alt="撮影した写真" />
-      <button class="btn-accent" id="sharePhotoBtn" type="button">📤 インスタ・Xに写真つきでシェア</button>
+      <button class="btn-accent" id="sharePhotoBtn" type="button">📤 X・インスタに写真つきでシェア</button>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;">
         <a id="downloadLink" download="nuidori-gacha.jpg" class="btn-primary" style="text-decoration:none;margin-bottom:0;padding:11px 8px;font-size:12.5px;">⬇️ 写真を保存</a>
-        <a id="xPostLink" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration:none;margin-bottom:0;padding:11px 8px;font-size:12.5px;background:#223b4c;">𝕏 文章だけ投稿</a>
+        <button id="copyShareTextBtn" type="button" class="btn-primary" style="margin-bottom:0;padding:11px 8px;font-size:12.5px;background:#223b4c;">📋 投稿文をコピー</button>
       </div>
-      <p style="font-size:11px;color:var(--muted);margin:0 0 8px;line-height:1.4;">※「𝕏 文章だけ投稿」はXの仕様で写真が付きません。上の「写真つきでシェア」か、写真を保存して貼ってね！</p>
+      <p style="font-size:11px;color:var(--muted);margin:0 0 8px;line-height:1.4;">※上の「写真つきでシェア」を押すと、撮った写真がそのままXやインスタに送れます（タグ付き文章も自動でコピーされるので、投稿画面で貼り付けてね！）</p>
       <a href="https://x.com/hashtag/%E3%81%AC%E3%81%84%E6%92%AE%E3%82%8A%E3%82%AC%E3%83%81%E3%83%A3?f=live" target="_blank" rel="noopener noreferrer" class="btn-sub" style="display:block;text-decoration:none;margin-bottom:8px;font-size:12.5px;">👀 みんなの #ぬい撮りガチャ を見る</a>
       <a id="photoBook" target="_blank" rel="sponsored noopener noreferrer">
         次の一枚のヒント、見てみる？ <span class="pr-mark">PR</span>
@@ -1747,7 +1747,7 @@
       capturedImg: document.getElementById("capturedImg"),
       downloadLink: document.getElementById("downloadLink"),
       sharePhotoBtn: document.getElementById("sharePhotoBtn"),
-      xPostLink: document.getElementById("xPostLink"),
+      copyShareTextBtn: document.getElementById("copyShareTextBtn"),
       closeModalBtn: document.getElementById("closeModalBtn"),
       captureCanvas: document.getElementById("captureCanvas"),
       toast: document.getElementById("toast")
@@ -1974,38 +1974,56 @@
 
       const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
       state.lastPhotoDataUrl = dataUrl;
+      state.lastPhotoFile = null;
+      canvas.toBlob(blob => {
+        if (blob) {
+          state.lastPhotoFile = new File([blob], "nuidori-gacha.jpg", { type: "image/jpeg" });
+        }
+      }, "image/jpeg", 0.92);
       els.capturedImg.src = dataUrl;
       els.downloadLink.href = dataUrl;
 
-      const shareText = `「${state.currentCard.title}」で撮ってみたよ！\n#ぬい撮りガチャ #ぬい撮り\nhttps://nuidori-gacha.pages.dev`;
-      els.xPostLink.href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
       const photoBook = document.getElementById("photoBook");
       photoBook.href = els.adBanner.href;
       els.photoModal.classList.add("open");
     }
 
+    function getShareText() {
+      return `「${state.currentCard.title}」で撮ってみたよ！\n#ぬい撮りガチャ #ぬい撮り\nhttps://nuidori-gacha.pages.dev`;
+    }
+
+    function copyShareText(silent = false) {
+      const text = getShareText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          if (!silent) showToast("投稿文をコピーしたよ！貼り付けて使ってね");
+        }).catch(() => {});
+      } else if (!silent) {
+        showToast("この環境では自動コピーできませんでした");
+      }
+    }
+
     async function shareCapturedPhoto() {
-      const shareText = `「${state.currentCard.title}」で撮ってみたよ！ #ぬい撮りガチャ #ぬい撮り\nhttps://nuidori-gacha.pages.dev`;
-      if (navigator.share && state.lastPhotoDataUrl) {
+      copyShareText(true);
+      if (navigator.share) {
         try {
-          const res = await fetch(state.lastPhotoDataUrl);
-          const blob = await res.blob();
-          const file = new File([blob], "nuidori-gacha.jpg", { type: "image/jpeg" });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              files: [file],
-              title: "ぬい撮りガチャ",
-              text: shareText
-            });
+          let file = state.lastPhotoFile;
+          if (!file && state.lastPhotoDataUrl) {
+            const res = await fetch(state.lastPhotoDataUrl);
+            const blob = await res.blob();
+            file = new File([blob], "nuidori-gacha.jpg", { type: "image/jpeg" });
+            state.lastPhotoFile = file;
+          }
+          if (file && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+            await navigator.share({ files: [file] });
+            showToast("投稿文もコピー済み！投稿画面で貼り付けてね");
             return;
           }
-          await navigator.share({ title: "ぬい撮りガチャ", text: shareText, url: "https://nuidori-gacha.pages.dev" });
-          return;
         } catch (err) {
           if (err && err.name === "AbortError") return;
         }
       }
-      showToast("「写真を保存」してからインスタやXに投稿してね！");
+      showToast("「写真を保存」してからXやインスタに貼ってね！");
     }
 
     // Event bindings
@@ -2086,6 +2104,7 @@
     els.startRealCamBtn.addEventListener("click", startCamera);
     els.shutterBtn.addEventListener("click", takePhoto);
     els.sharePhotoBtn.addEventListener("click", shareCapturedPhoto);
+    els.copyShareTextBtn.addEventListener("click", () => copyShareText(false));
     els.closeModalBtn.addEventListener("click", () => els.photoModal.classList.remove("open"));
 
     // PWA install prompt handling
