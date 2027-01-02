@@ -1984,7 +1984,7 @@
         // Preview and download still work without File support.
       }
       // Keep the caption paired with the captured frame, even if the card changes.
-      state.lastPhotoCaption = `「${state.currentCard.title}」で撮ってみたよ！\n#ぬい撮りガチャ #ぬい撮り`;
+      state.lastPhotoCaption = `「${state.currentCard.title}」で撮ってみたよ！\n#ぬい撮りガチャ #ぬい撮り\nhttps://nuidori-gacha.pages.dev/`;
       els.capturedImg.src = dataUrl;
       els.downloadLink.href = dataUrl;
 
@@ -1997,7 +1997,7 @@
       const file = state.lastPhotoFile;
       const fallback = "上の写真を長押しして保存してからXに貼ってね！";
       try {
-        // A URL can replace the attachment with a link preview in X.
+        // Keep the URL in the caption, not a separate share item.
         const data = { files: [file], text: state.lastPhotoCaption };
         if (!file || !navigator.share || (navigator.canShare && !navigator.canShare(data))) {
           showToast(fallback);
